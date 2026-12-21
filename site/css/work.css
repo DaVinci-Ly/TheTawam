@@ -296,7 +296,7 @@
 .stat__badge {
   position: absolute; top: var(--s5); left: var(--s5);
   padding: 4px 12px; border-radius: var(--r-pill);
-  background: var(--orange); color: var(--ink); font-weight: 900; font-size: 16px;
+  background: var(--orange); color: var(--on-orange); font-weight: 900; font-size: 16px;
 }
 .stat__bar {
   position: relative; display: block; block-size: 8px; margin-block-start: var(--s3);

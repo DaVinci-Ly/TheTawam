@@ -8,8 +8,6 @@
 @font-face { font-family: "Graphik Arabic"; src: url("../fonts/GASemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Graphik Arabic"; src: url("../fonts/GABold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Graphik Arabic"; src: url("../fonts/GASuper.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
-/* خط زليتن لاسم ديوان البيانات الليبي في الفوتر، مقصوص على حروف الاسم بس */
-@font-face { font-family: "Zliten"; src: url("../fonts/Zliten-credit.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* ---------- المتغيّرات ---------- */
 :root {
@@ -17,6 +15,7 @@
   --orange: #FD8B4C;
   --orange-700: #EE7637;
   --orange-800: #D9662B;
+  --on-orange: #4A1D06;   /* الكتابة على البرتقالي: بني دافي بدل الأسود، أريح للعين */
   --cream: #FEE6C2;
   --paper: #FFF8EE;
   --purple: #9254D3;
@@ -159,7 +158,7 @@ ul, ol { padding: 0; list-style: none; }
 .tag {
   display: inline-block;
   background: var(--orange);
-  color: var(--ink);
+  color: var(--on-orange);
   font-weight: 700;
   line-height: 1;
   padding: .34em .62em .42em;
@@ -172,7 +171,7 @@ ul, ol { padding: 0; list-style: none; }
 
 /* ---------- الأزرار ---------- */
 .btn {
-  --btn-bg: var(--orange); --btn-fg: var(--ink); --btn-bd: transparent;
+  --btn-bg: var(--orange); --btn-fg: var(--on-orange); --btn-bd: transparent;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
   min-block-size: 52px; padding-inline: 26px;
   border-radius: var(--r-pill);
@@ -188,7 +187,7 @@ ul, ol { padding: 0; list-style: none; }
 .btn--sm { min-block-size: 40px; padding-inline: 18px; font-size: 14px; }
 .btn--lg { min-block-size: 60px; padding-inline: 32px; font-size: 18px; }
 
-.btn--primary  { --btn-bg: var(--orange); --btn-fg: var(--ink); }
+.btn--primary  { --btn-bg: var(--orange); --btn-fg: var(--on-orange); }
 .btn--secondary{ --btn-bg: var(--purple); --btn-fg: #fff; }
 .btn--outline  { --btn-bg: transparent; --btn-fg: var(--ink); --btn-bd: var(--ink); }
 .btn--ghost    { --btn-bg: transparent; --btn-fg: var(--purple-700); }
@@ -297,15 +296,15 @@ ul, ol { padding: 0; list-style: none; }
 .tabbar__cta {
   flex: none; display: grid; place-items: center;
   inline-size: var(--tabbar-h); block-size: var(--tabbar-h); border-radius: 50%;
-  background: var(--orange); color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgb(28 20 38 / .08), 0 10px 26px -8px rgb(217 102 43 / .6);
-  --focus: var(--ink);
+  background: var(--purple); color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 10px 26px -8px rgb(106 47 176 / .55);
+  --focus: var(--purple-700);
 }
 .tabbar__cta svg { inline-size: 28px; block-size: 28px; stroke: none; }
-.tabbar__cta .bubble { fill: var(--ink); }
-.tabbar__cta .lines { fill: none; stroke: var(--orange); stroke-width: 1.9; stroke-linecap: round; }
+.tabbar__cta .bubble { fill: #fff; }
+.tabbar__cta .lines { fill: none; stroke: var(--purple); stroke-width: 1.9; stroke-linecap: round; }
 .tabbar__cta { transition: box-shadow var(--dur) var(--ease-out); }
-.tabbar__cta.is-current { box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 4.5px var(--ink), 0 10px 26px -8px rgb(217 102 43 / .6); }
+.tabbar__cta.is-current { box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 4.5px var(--purple), 0 10px 26px -8px rgb(106 47 176 / .55); }
 .tabbar__cta svg .dot { stroke-width: 2.8; }
 
 body.has-tabbar { padding-block-end: var(--dock); }
@@ -329,16 +328,11 @@ body.has-tabbar { padding-block-end: var(--dock); }
   border-block-start: 1px solid rgb(255 248 238 / .14);
   font-size: 14px; color: rgb(255 248 238 / .6);
 }
-/* سطر صانع الموقع: هادي، تحت الحقوق */
-.footer__credit { margin-block-start: var(--s4); font-size: 12px; }
-.footer__credit a {
-  display: inline-flex; align-items: center; gap: 8px;
-  color: rgb(255 248 238 / .5); transition: color var(--dur-fast);
-}
-.footer__credit a:hover { color: rgb(255 248 238 / .9); }
-.footer__credit svg { inline-size: 17px; block-size: 17px; flex: none; }
-.footer__credit b { font-family: "Zliten", var(--font, sans-serif); font-weight: 700; font-size: 14px; color: rgb(255 248 238 / .78); letter-spacing: 0; }
-.footer__credit a:hover b { color: var(--paper); }
+.footer__about { color: rgb(255 248 238 / .7); max-inline-size: 30ch; line-height: 1.8; }
+/* سطر صانع الموقع: نفس خط ولون سطر الحقوق، والرمز صغير بلون الكتابة */
+.footer .footer__credit { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
+.footer .footer__credit:hover { color: var(--paper); }
+.footer__ldd { inline-size: 13px; block-size: 13px; flex: none; }
 @media (min-width: 768px) {
   .footer__grid { grid-template-columns: 2fr 1fr 1fr; }
   .footer__grid > :first-child { grid-column: auto; }
