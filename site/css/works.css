@@ -1,0 +1,146 @@
+/* ==========================================================================
+   فهرس الأعمال: بطاقة لكل حملة، لوحة بعالم العميل وجسم هادي فيه المعلومات
+   ========================================================================== */
+
+.wx-head { padding-block: var(--s5) var(--s6); }
+.wx-head .t-h1 { margin-block-start: var(--s2); }
+.wx-head__lead { margin-block-start: var(--s3); max-inline-size: 40ch; }
+
+.wx-list { list-style: none; margin: 0 auto; display: grid; gap: var(--s5); }
+
+/* ---------- البطاقة ---------- */
+.wx {
+  --accent: var(--ink);
+  position: relative; isolation: isolate;
+  display: grid;
+  background: #fff; border: 1px solid var(--line); border-radius: 28px;
+  overflow: hidden;
+  /* translate وscale منفصلين عن transform اللي يستعمله ظهور الأقسام */
+  transition: translate var(--dur) var(--ease-out), scale var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur);
+}
+@media (hover: hover) {
+  .wx:hover { translate: -3px -3px; box-shadow: var(--pop-md); border-color: var(--ink); }
+  .wx:hover .wx__go svg { transform: translateX(-4px); }
+}
+.wx:active { translate: none; scale: .99; box-shadow: none; }
+/* حلقة التركيز على البطاقة كاملة؛ المتصفح القديم يبقى عنده حلقة الرابط نفسه */
+@supports selector(:has(*)) {
+  .wx:has(.wx__title a:focus-visible) { outline: 3px solid var(--purple-700); outline-offset: 3px; }
+  .wx__title a:focus-visible { outline: none; }
+}
+
+/* الرابط يغطّي البطاقة كاملة */
+.wx__title a::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+
+/* ---------- اللوحة ---------- */
+.wx__art { position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+/* كل صورة تاخذ بُعد واحد من قاعدتها والثاني تلقائي، باش ما تتمطّطش */
+.wx__art img { position: absolute; max-inline-size: none; inline-size: auto; block-size: auto; }
+
+/* ---------- الجسم ---------- */
+.wx__body { padding: var(--s5); display: flex; flex-direction: column; }
+.wx__client { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font-weight: 600; font-size: 14px; color: var(--ink-muted); }
+.wx__live {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--r-pill);
+  background: #E6F4EC; color: #17633F; font-size: 12px; font-weight: 700;
+}
+.wx__live::before {
+  content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: #1E9E5E;
+  animation: wx-pulse 1.8s ease-out infinite;
+}
+@keyframes wx-pulse { 0% { box-shadow: 0 0 0 0 rgb(30 158 94 / .5); } 100% { box-shadow: 0 0 0 8px rgb(30 158 94 / 0); } }
+
+.wx__title { margin-block-start: var(--s2); font-weight: 700; font-size: clamp(26px, 6.4vw, 36px); line-height: 1.25; color: var(--ink); }
+.wx__title a { color: inherit; }
+.wx__lead { margin-block-start: var(--s2); font-size: 16px; line-height: 1.75; color: var(--ink-muted); max-inline-size: 46ch; }
+
+.wx__nums {
+  list-style: none; padding: 0; margin: var(--s5) 0 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.wx__nums li { padding: var(--s4) var(--s2); display: grid; align-content: start; gap: 2px; }
+.wx__nums li + li { border-inline-start: 1px solid var(--line); padding-inline-start: var(--s3); }
+.wx__nums li:first-child { padding-inline-start: 0; }
+.wx__nums b { font-weight: 900; font-size: clamp(22px, 6vw, 28px); line-height: 1.2; color: var(--accent); direction: ltr; unicode-bidi: isolate; justify-self: start; }
+.wx__nums span { font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--ink-muted); }
+
+.wx__meta { margin: var(--s4) 0 0; display: grid; gap: var(--s2); font-size: 14px; }
+.wx__meta div { display: flex; gap: var(--s3); }
+.wx__meta dt { flex: none; inline-size: 4.5em; color: var(--ink-muted); }
+.wx__meta dd { margin: 0; font-weight: 600; color: var(--ink); }
+
+.wx__go {
+  margin-block-start: var(--s5); align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-weight: 700; font-size: 15px; color: var(--accent);
+}
+.wx__go svg { inline-size: 18px; block-size: 18px; transition: transform var(--dur) var(--ease-out); }
+
+/* ---------- عالم كل عميل ---------- */
+.wx--garnata { --accent: #8A2328; }
+.wx--garnata .wx__art {
+  background:
+    radial-gradient(120% 80% at 25% 100%, #7A1E22 0%, transparent 70%),
+    linear-gradient(170deg, #4A1214 0%, #2E0A0C 100%);
+}
+.wx--garnata .wx__haja { block-size: 118%; inset-inline-end: 6%; top: 6%; filter: drop-shadow(0 18px 28px rgb(0 0 0 / .4)); }
+.wx--garnata .wx__sign { inline-size: 36%; inset-inline-start: 5%; bottom: 8%; transform: rotate(-4deg); filter: drop-shadow(0 14px 20px rgb(0 0 0 / .45)); }
+
+.wx--nawras { --accent: #6A2FB0; }
+.wx--nawras .wx__art { background: linear-gradient(185deg, #3C2A6E 0%, #7B4D9C 55%, #E99A7E 100%); }
+.wx--nawras .wx__bird { block-size: 88%; inset-inline-start: 0; bottom: 2%; filter: drop-shadow(0 18px 24px rgb(0 0 0 / .25)); }
+.wx--nawras .wx__tag { inline-size: 40%; inset-inline-end: 5%; top: 9%; transform: rotate(-5deg); filter: drop-shadow(0 10px 18px rgb(0 0 0 / .25)); }
+
+.wx--jetclean { --accent: #C8161D; }
+.wx--jetclean .wx__art {
+  background:
+    radial-gradient(90% 70% at 40% 110%, rgb(214 25 40 / .6) 0%, transparent 70%),
+    #0E0E11;
+}
+.wx--jetclean .wx__art::before { /* علم السباق */
+  content: ""; position: absolute; inset-inline-end: 0; top: 0; inline-size: 50%; block-size: 20px; opacity: .9;
+  background: repeating-conic-gradient(#fff 0 25%, #0E0E11 0 50%) 0 0 / 20px 20px;
+  -webkit-mask: linear-gradient(to right, #000 25%, transparent); mask: linear-gradient(to right, #000 25%, transparent);
+}
+.wx--jetclean .wx__car { inline-size: 54%; filter: drop-shadow(0 14px 18px rgb(0 0 0 / .55)); transition: transform 500ms var(--ease-out); }
+.wx--jetclean .wx__car--blue { inset-inline-start: 2%; top: 16%; }
+.wx--jetclean .wx__car--green { inset-inline-start: 22%; bottom: 4%; }
+.wx--jetclean .wx__logo { block-size: 62%; inset-inline-end: 7%; top: 19%; transform: rotate(7deg); }
+@media (hover: hover) {
+  .wx--jetclean:hover .wx__car--blue { transform: translateX(-8px); }
+  .wx--jetclean:hover .wx__car--green { transform: translateX(-14px); }
+}
+
+.wx--maison { --accent: #1F4C8C; }
+.wx--maison .wx__art {
+  background:
+    radial-gradient(100% 70% at 50% 100%, #BFD3EE 0%, transparent 70%),
+    linear-gradient(180deg, #F2F6FC 0%, #DCE7F5 100%);
+}
+.wx--maison .wx__door { block-size: 92%; left: 50%; bottom: 0; translate: -50% 0; filter: drop-shadow(0 18px 26px rgb(23 58 110 / .28)); }
+
+/* ---------- الختام ---------- */
+.wx-end { padding-block: var(--s6) var(--s8); }
+.wx-cta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding: var(--s5); border-radius: 24px; background: var(--ink); color: var(--paper);
+  --focus: #fff;
+}
+
+/* ---------- الشاشات الكبيرة: اللوحة يسار والمعلومات يمين ---------- */
+@media (min-width: 900px) {
+  .wx-head { padding-block: var(--s8) var(--s7); }
+  .wx-list { gap: var(--s6); }
+  .wx { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-block-size: 420px; }
+  .wx__art { order: 2; aspect-ratio: auto; }
+  .wx__body { padding: var(--s7) var(--s6); justify-content: center; }
+  .wx__nums span { font-size: 13.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx, .wx__go svg, .wx--jetclean .wx__car { transition: none; }
+  .wx:hover { translate: none; }
+  .wx__live::before { animation: none; }
+}

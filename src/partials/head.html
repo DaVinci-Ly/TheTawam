@@ -1,0 +1,22 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EE">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="{{root}}img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{root}}img/icon/apple-touch-icon.png">
+<link rel="manifest" href="{{root}}manifest.webmanifest">
+<link rel="preload" href="{{root}}fonts/GA.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{root}}fonts/GASuper.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}css/tawam.css">
+<script>
+  /* شاشة الافتتاح مرة وحدة في الزيارة، وتتخطّى لو المستخدم يفضّل حركة أقل */
+  (function (d) {
+    var h = d.documentElement, q = location.search;
+    h.classList.add('js');
+    try {
+      var seen = sessionStorage.getItem('tawam-splash');
+      if (seen || /[?&]nosplash/.test(q) || matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('no-splash');
+      sessionStorage.setItem('tawam-splash', '1');
+    } catch (e) {}
+  })(document);
+</script>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<!--#include head-->
+<title>الصفحة مش موجودة | فريق التوأم</title>
+<meta name="description" content="الصفحة اللي تدوّر عليها مش موجودة في موقع فريق التوأم">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{root}}css/notfound.css">
+</head>
+<body class="has-tabbar" data-page="notfound">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<!--#include topbar-->
+
+<main id="main" class="nf">
+  <div class="wrap nf__grid">
+
+    <div class="nf__stage">
+      <span class="nf__num" aria-hidden="true">404</span>
+      <ol class="nf__chat" aria-label="حوار بين التوأم">
+        <li class="nf__msg nf__msg--a" style="--d: .25s">الرابط صح، متأكدة</li>
+        <li class="nf__msg nf__msg--b" style="--d: 1.1s">لو صح كان طلعت الصفحة</li>
+        <li class="nf__msg nf__msg--a nf__msg--big" style="--d: 2.3s">اصمتي</li>
+        <li class="nf__msg nf__msg--b nf__msg--big" style="--d: 3.1s">حسنًا</li>
+      </ol>
+    </div>
+
+    <div class="nf__text">
+      <p class="eyebrow">خطأ 404</p>
+      <h1 class="t-h1 nf__title">الصفحة هذي<br>مش موجودة</h1>
+      <p class="t-lead t-muted nf__lead">لما نختلفوا نرجعوا للفصحى، وهذا اللي صار توّا<br>الرابط ممكن تغيّر أو فيه حرف ناقص</p>
+      <div class="nf__actions">
+        <a class="btn btn--primary" href="{{root}}index.html">ارجع للرئيسية</a>
+        <a class="btn btn--outline" href="{{root}}works/index.html">شوف أعمالنا</a>
+      </div>
+
+      <h2 class="nf__more">أو برّا لحملة مباشرة</h2>
+      <ul class="nf__works">
+        <li><a href="{{root}}works/nawras.html"><span class="nf__thumb" style="--z: 1.35; --o: 45% 25%"><img src="{{root}}img/nawras/seagull-cap.webp" alt="" width="602" height="700"></span><span>#نورسها</span></a></li>
+        <li><a href="{{root}}works/garnata.html"><span class="nf__thumb" style="--z: 2; --o: 36% 22%"><img src="{{root}}img/garnata/haja-rouh.webp" alt="" width="800" height="800"></span><span>الحلو من غرناطة يبان</span></a></li>
+        <li><a href="{{root}}works/jetclean.html"><span class="nf__thumb nf__thumb--logo"><img src="{{root}}img/jetclean/khat-fat.webp" alt="" width="571" height="700"></span><span>خت فت</span></a></li>
+        <li><a href="{{root}}works/maison.html"><span class="nf__thumb" style="--z: 1.25; --o: 50% 35%"><img src="{{root}}img/maison/door-s0.webp" alt="" width="557" height="749"></span><span>كل زين وراه ميزون</span></a></li>
+      </ul>
+    </div>
+
+  </div>
+</main>
+
+<!--#include tabbar-->
+<script src="{{root}}js/app.js" defer></script>
+</body>
+</html>

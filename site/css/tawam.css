@@ -1,0 +1,405 @@
+/* ==========================================================================
+   فريق التوأم — نظام التصميم
+   المرجع: براند شيت التوأم v1.0 (الألوان، التسلسل الطباعي، الأسس الرقمية، المكوّنات)
+   ========================================================================== */
+
+/* ---------- الخط ---------- */
+@font-face { font-family: "Graphik Arabic"; src: url("../fonts/GA.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Graphik Arabic"; src: url("../fonts/GASemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Graphik Arabic"; src: url("../fonts/GABold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Graphik Arabic"; src: url("../fonts/GASuper.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+/* خط زليتن لاسم ديوان البيانات الليبي في الفوتر، مقصوص على حروف الاسم بس */
+@font-face { font-family: "Zliten"; src: url("../fonts/Zliten-credit.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ---------- المتغيّرات ---------- */
+:root {
+  /* الألوان */
+  --orange: #FD8B4C;
+  --orange-700: #EE7637;
+  --orange-800: #D9662B;
+  --cream: #FEE6C2;
+  --paper: #FFF8EE;
+  --purple: #9254D3;
+  --purple-700: #6A2FB0;
+  --purple-100: #EFE5FA;
+  --ink: #1C1426;
+  --ink-muted: #5E5469;
+  --line: #EAD7B8;
+  --border: #857990;
+  --success: #1E7F55;
+  --error: #C0353B;
+
+  /* المسافات (وحدة 4px) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+
+  /* الحواف */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-xl: 32px; --r-pill: 999px;
+
+  /* الظلال: مسطّح افتراضياً، "قفزة" عند التفاعل */
+  --pop-sm: 3px 3px 0 var(--ink);
+  --pop-md: 6px 6px 0 var(--ink);
+  --pop-purple: 6px 6px 0 var(--purple);
+  --shadow-overlay: 0 12px 32px -8px rgb(28 20 38 / .24);
+
+  /* التخطيط */
+  --gutter: 20px;
+  --max: 1280px;
+  --text-max: 720px;
+  --section-y: var(--s7);
+  --tabbar-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* الحركة */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: 150ms;
+  --dur: 320ms;
+
+  /* الخط */
+  --font: "Graphik Arabic", system-ui, -apple-system, "Geeza Pro", "Noto Sans Arabic", sans-serif;
+
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 40px; --section-y: var(--s8); }
+}
+@media (min-width: 1280px) {
+  :root { --gutter: 80px; --section-y: var(--s9); }
+}
+
+/* ---------- الأساس ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  scroll-padding-block-start: 80px; /* القفز لقسم ما يخبّيش عنوانه تحت الشريط العلوي */
+  background: var(--paper);
+}
+@media (min-width: 900px) { html { scroll-padding-block-start: 96px; } }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;            /* لا خط مائل أو عريض مزيّف */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, h4, p, figure, blockquote, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+::selection { background: var(--cream); color: var(--ink); }
+
+:focus-visible {
+  outline: 3px solid var(--purple-700);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip {
+  position: absolute; inset-inline-start: var(--s4); top: -100px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: var(--s2) var(--s4); border-radius: var(--r-pill);
+}
+.skip:focus { top: var(--s4); }
+
+[hidden] { display: none !important; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- التسلسل الطباعي ---------- */
+/* المقاسات: هاتف ← حاسوب. ارتفاع السطر العربي أعلى من اللاتيني */
+.t-display { font-weight: 900; font-size: clamp(44px, 12vw, 96px); line-height: 1.15; letter-spacing: 0; }
+.t-h1      { font-weight: 700; font-size: clamp(36px, 8.5vw, 64px); line-height: 1.2; }
+.t-h2      { font-weight: 700; font-size: clamp(28px, 6.4vw, 44px); line-height: 1.3; }
+.t-h3      { font-weight: 600; font-size: clamp(22px, 4.6vw, 32px); line-height: 1.4; }
+.t-h4      { font-weight: 600; font-size: clamp(19px, 3.6vw, 24px); line-height: 1.45; }
+.t-lead    { font-weight: 400; font-size: clamp(18px, 2.4vw, 20px); line-height: 1.75; }
+.t-body    { font-size: clamp(16px, 2vw, 18px); line-height: 1.75; }
+.t-small   { font-size: 14px; line-height: 1.65; }
+.t-caption { font-weight: 600; font-size: 13px; line-height: 1.5; }
+.t-muted   { color: var(--ink-muted); }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-weight: 600; font-size: 13px; line-height: 1.5; color: var(--ink-muted);
+}
+/* نقطتا التوأم: افتتاح الأقسام */
+.eyebrow::before {
+  content: ""; inline-size: 22px; block-size: 12px; flex: none;
+  background:
+    radial-gradient(circle at 6px 6px, var(--orange) 5.5px, transparent 6px),
+    radial-gradient(circle at 16px 6px, var(--purple) 5.5px, transparent 6px);
+}
+
+.measure { max-inline-size: 34ch; }
+.measure-wide { max-inline-size: 52ch; }
+
+/* ---------- التخطيط ---------- */
+.wrap { inline-size: 100%; max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section-y); }
+.stack > * + * { margin-block-start: var(--stack, var(--s4)); }
+
+/* ---------- الملصق المائل (من شعار التوأم) ---------- */
+.tag {
+  display: inline-block;
+  background: var(--orange);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1;
+  padding: .34em .62em .42em;
+  border-radius: .3em;          /* 19% من الارتفاع، كما في الشعار */
+  transform: rotate(-5.74deg);
+  white-space: nowrap;
+}
+.tag--purple { background: var(--purple); color: var(--paper); }
+.tag--cream  { background: var(--cream); color: var(--ink); }
+
+/* ---------- الأزرار ---------- */
+.btn {
+  --btn-bg: var(--orange); --btn-fg: var(--ink); --btn-bd: transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-block-size: 52px; padding-inline: 26px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--btn-bd);
+  background: var(--btn-bg); color: var(--btn-fg);
+  font-weight: 600; font-size: 16px; line-height: 1;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  touch-action: manipulation;
+  user-select: none;
+}
+.btn svg { inline-size: 20px; block-size: 20px; flex: none; }
+.btn--sm { min-block-size: 40px; padding-inline: 18px; font-size: 14px; }
+.btn--lg { min-block-size: 60px; padding-inline: 32px; font-size: 18px; }
+
+.btn--primary  { --btn-bg: var(--orange); --btn-fg: var(--ink); }
+.btn--secondary{ --btn-bg: var(--purple); --btn-fg: #fff; }
+.btn--outline  { --btn-bg: transparent; --btn-fg: var(--ink); --btn-bd: var(--ink); }
+.btn--ghost    { --btn-bg: transparent; --btn-fg: var(--purple-700); }
+.btn--light    { --btn-bg: transparent; --btn-fg: var(--paper); --btn-bd: rgb(255 248 238 / .7); }
+
+@media (hover: hover) {
+  .btn--primary:hover  { --btn-bg: var(--orange-700); box-shadow: var(--pop-sm); transform: translate(-2px, -2px); }
+  .btn--secondary:hover{ --btn-bg: var(--purple-700); box-shadow: var(--pop-sm); transform: translate(-2px, -2px); }
+  .btn--outline:hover  { --btn-bg: var(--cream); }
+  .btn--ghost:hover    { --btn-bg: var(--purple-100); }
+  .btn--light:hover    { --btn-bg: rgb(255 248 238 / .12); }
+}
+.btn:active { transform: translate(0, 0) scale(.98); box-shadow: none; }
+.btn--primary:active { --btn-bg: var(--orange-800); }
+.btn--secondary:active { --btn-bg: #5A2698; }
+
+/* أيقونات الاتجاه تنقلب في العربي */
+.flip { transform: scaleX(-1); }
+
+/* ---------- البطاقات ---------- */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+/* ---------- شريط التنقل العلوي (حاسوب) ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgb(255 248 238 / .9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  view-transition-name: topbar;
+  border-block-end: 1px solid transparent;
+  transition: border-color var(--dur) var(--ease-out);
+}
+.topbar.is-scrolled { border-block-end-color: var(--line); }
+.topbar__in { display: flex; align-items: center; gap: var(--s5); block-size: 64px; }
+.topbar__logo { display: block; inline-size: 92px; margin-inline-end: auto; }
+.topbar__logo svg { inline-size: 100%; block-size: auto; }
+.topbar__nav { display: none; }
+.topbar__cta { display: none; }
+@media (min-width: 900px) {
+  /* الشعار في البداية، التنقل في النص، وزر التواصل في الآخر */
+  .topbar__in { display: grid; grid-template-columns: 1fr auto 1fr; block-size: 80px; }
+  .topbar__logo { inline-size: 112px; margin: 0; }
+  .topbar__cta { display: inline-flex; justify-self: end; }
+  .topbar__nav {
+    display: flex; gap: 2px; padding: 4px;
+    border-radius: var(--r-pill);
+    background: rgb(28 20 38 / .05);
+    box-shadow: inset 0 0 0 1px rgb(28 20 38 / .05);
+  }
+  .topbar__nav a {
+    padding: 8px 18px; border-radius: var(--r-pill);
+    font-weight: 600; font-size: 15px; color: var(--ink-muted);
+    transition: color var(--dur-fast), background-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  .topbar__nav a:hover { color: var(--ink); background: rgb(255 255 255 / .6); }
+  .topbar__nav a[aria-current] {
+    color: var(--ink); background: #fff;
+    box-shadow: 0 1px 2px rgb(28 20 38 / .08), 0 4px 12px -4px rgb(28 20 38 / .12);
+  }
+}
+
+/* ---------- شريط التبويب السفلي (هاتف) ---------- */
+/* شريط عائم: كبسولة فيها التبويبات، وجنبها زر التواصل لوحده */
+:root { --dock: calc(var(--tabbar-h) + var(--safe-b) + 24px); } /* المساحة اللي ياخذها الشريط من تحت */
+.tabbar {
+  position: fixed; z-index: 50;
+  inset-inline: 12px; bottom: calc(var(--safe-b) + 12px);
+  display: flex; align-items: center; gap: 10px;
+  max-inline-size: 480px; margin-inline: auto;
+  pointer-events: none;
+  view-transition-name: tabbar;
+}
+.tabbar__nav, .tabbar__cta { pointer-events: auto; }
+.tabbar__nav {
+  flex: 1; min-inline-size: 0;
+  padding: 5px; border-radius: var(--r-pill);
+  background: rgb(255 253 249 / .9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgb(28 20 38 / .07), 0 10px 30px -10px rgb(28 20 38 / .28), 0 2px 6px rgb(28 20 38 / .06);
+}
+.tabbar ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); block-size: calc(var(--tabbar-h) - 10px); }
+.tabbar__nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  block-size: 100%; border-radius: var(--r-pill);
+  font-size: 10.5px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  color: var(--ink-muted);
+  transition: color var(--dur-fast), background-color var(--dur) var(--ease-out);
+}
+.tabbar svg {
+  inline-size: 24px; block-size: 24px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease-spring);
+}
+.tabbar svg .dot { stroke-width: 2.6; }
+.tabbar svg .fill { fill: transparent; transition: fill var(--dur-fast); }
+.tabbar__nav a[aria-current] { color: var(--ink); background: rgb(253 139 76 / .16); }
+.tabbar__nav a[aria-current] svg .fill { fill: var(--orange); }
+.tabbar__nav a:active svg, .tabbar__cta:active svg { transform: scale(.86); }
+
+.tabbar__cta {
+  flex: none; display: grid; place-items: center;
+  inline-size: var(--tabbar-h); block-size: var(--tabbar-h); border-radius: 50%;
+  background: var(--orange); color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(28 20 38 / .08), 0 10px 26px -8px rgb(217 102 43 / .6);
+  --focus: var(--ink);
+}
+.tabbar__cta svg { inline-size: 28px; block-size: 28px; stroke: none; }
+.tabbar__cta .bubble { fill: var(--ink); }
+.tabbar__cta .lines { fill: none; stroke: var(--orange); stroke-width: 1.9; stroke-linecap: round; }
+.tabbar__cta { transition: box-shadow var(--dur) var(--ease-out); }
+.tabbar__cta.is-current { box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 4.5px var(--ink), 0 10px 26px -8px rgb(217 102 43 / .6); }
+.tabbar__cta svg .dot { stroke-width: 2.8; }
+
+body.has-tabbar { padding-block-end: var(--dock); }
+@media (min-width: 900px) {
+  .tabbar { display: none; }
+  body.has-tabbar { padding-block-end: 0; }
+}
+
+/* ---------- التذييل ---------- */
+.footer { background: var(--ink); color: var(--paper); padding-block: var(--s8) var(--s6); }
+.footer__logo { display: block; inline-size: 120px; color: var(--paper); }
+.footer__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s5); }
+.footer__grid > :first-child { grid-column: 1 / -1; }
+.footer h2 { font-size: 13px; font-weight: 600; color: var(--orange); margin-block-end: var(--s3); }
+.footer a { color: rgb(255 248 238 / .82); transition: color var(--dur-fast); }
+.footer a:hover { color: var(--paper); }
+.footer li + li { margin-block-start: var(--s2); }
+.footer__bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3);
+  margin-block-start: var(--s7); padding-block-start: var(--s5);
+  border-block-start: 1px solid rgb(255 248 238 / .14);
+  font-size: 14px; color: rgb(255 248 238 / .6);
+}
+/* سطر صانع الموقع: هادي، تحت الحقوق */
+.footer__credit { margin-block-start: var(--s4); font-size: 12px; }
+.footer__credit a {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: rgb(255 248 238 / .5); transition: color var(--dur-fast);
+}
+.footer__credit a:hover { color: rgb(255 248 238 / .9); }
+.footer__credit svg { inline-size: 17px; block-size: 17px; flex: none; }
+.footer__credit b { font-family: "Zliten", var(--font, sans-serif); font-weight: 700; font-size: 14px; color: rgb(255 248 238 / .78); letter-spacing: 0; }
+.footer__credit a:hover b { color: var(--paper); }
+@media (min-width: 768px) {
+  .footer__grid { grid-template-columns: 2fr 1fr 1fr; }
+  .footer__grid > :first-child { grid-column: auto; }
+}
+
+/* ---------- رسالة قصيرة ---------- */
+.toast {
+  position: fixed; z-index: 120; inset-inline: var(--s4); margin-inline: auto; max-inline-size: 420px;
+  bottom: calc(var(--dock) + var(--s2));
+  padding: 14px 18px; border-radius: var(--r-md);
+  background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; text-align: center;
+  box-shadow: var(--shadow-overlay);
+  opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+.toast.on { opacity: 1; transform: none; }
+@media (min-width: 900px) { .toast { bottom: var(--s6); } }
+
+/* ---------- الظهور عند التمرير ---------- */
+.js .reveal { opacity: 0; transform: translateY(12px); transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- شاشة الافتتاح ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  background: var(--paper);
+  animation: splash-out 360ms var(--ease-out) 900ms forwards;
+}
+.splash__logo { inline-size: min(52vw, 240px); }
+.splash__logo .mark { transform-box: fill-box; transform-origin: 50% 60%; animation: mark-in 520ms var(--ease-out) both; }
+.splash__logo .tagg { transform-box: fill-box; transform-origin: 30% 50%; animation: tag-drop 620ms var(--ease-spring) 260ms both; }
+@keyframes mark-in { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes tag-drop {
+  0%   { opacity: 0; transform: translateY(-46%) rotate(-16deg) scale(.9); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes splash-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.no-splash .splash { display: none; }
+
+/* ---------- انتقال الصفحات (المتصفحات الداعمة) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 140ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in 240ms var(--ease-out) both; }
+/* الشريطين ثابتين بين الصفحات زي التطبيق، بس التبويب الفعّال يتبدّل */
+::view-transition-group(topbar), ::view-transition-group(tabbar) { animation-duration: 200ms; }
+::view-transition-old(topbar), ::view-transition-old(tabbar) { animation: vt-fade 200ms var(--ease-out) both reverse; }
+::view-transition-new(topbar), ::view-transition-new(tabbar) { animation: vt-fade 200ms var(--ease-out) both; }
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  .splash { display: none; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+/* حلقة التركيز تتبدّل للأبيض فوق الخلفيات الغامقة */
+:focus-visible { outline-color: var(--focus, var(--purple-700)); }
+.footer, .contact__card { --focus: #fff; }
