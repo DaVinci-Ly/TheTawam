@@ -1,0 +1,11 @@
+// إعداد Cloudflare: الموقع ملفات جاهزة من مجلد dist، بدون أي كود على السيرفر
+{
+  "name": "thetawam",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // /works/garnata يفتح garnata.html، وأي رابط غلط يطلّع صفحة 404
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
