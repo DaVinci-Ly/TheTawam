@@ -4,6 +4,7 @@
 # - _headers (التخزين المؤقت والأمان) و robots.txt و sitemap.xml
 # نسخة site/ تبقى زي ما هي للتجربة على الجهاز
 require "fileutils"
+require "digest"
 
 ROOT = File.expand_path("..", __dir__)
 SITE = File.join(ROOT, "site")
@@ -30,6 +31,10 @@ pages = Dir.glob(File.join(DIST, "**/*.html")).sort
 pages.each do |f|
   h = File.read(f, encoding: "UTF-8")
   h = h.gsub(/(\b(?:href|content)=")([^"]*\.html(?:#[^"]*)?)(")/) { "#{$1}#{pretty($2)}#{$3}" }
+  # بصمة المحتوى في رابط css/js: لما يتغيّر الملف يتغيّر رابطه، فما يخلطش المتصفح صفحة جديدة مع تنسيق قديم
+  h = h.gsub(/(\b(?:href|src)=")((?:\.\.\/)*|\/)((?:css|js)\/[^"?]+\.(?:css|js))"/) do
+    "#{$1}#{$2}#{$3}?v=#{Digest::MD5.file(File.join(DIST, $3)).hexdigest[0, 8]}\""
+  end
   File.write(f, h)
 end
 

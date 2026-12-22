@@ -324,15 +324,17 @@ body.has-tabbar { padding-block-end: var(--dock); }
 .footer li + li { margin-block-start: var(--s2); }
 /* سطر واحد في النص على كل الشاشات، وحجمه يصغر مع عرض الهاتف */
 .footer__rights {
-  display: flex; align-items: center; justify-content: center; gap: .7em;
+  display: flex; align-items: baseline; justify-content: center; gap: .7em;
   margin-block-start: var(--s7); padding-block-start: var(--s5);
   border-block-start: 1px solid rgb(255 248 238 / .14);
   font-size: clamp(9px, 2.95vw, 14px); white-space: nowrap; color: rgb(255 248 238 / .66);
 }
-.footer__rights i { inline-size: .25em; block-size: .25em; border-radius: 50%; background: currentColor; }
-.footer .footer__rights a { display: inline-flex; align-items: center; gap: .45em; padding-block: 10px; margin-block: -10px; color: inherit; }
-.footer .footer__rights a:hover { color: var(--paper); }
-.footer__rights svg { inline-size: 1.25em; block-size: 1.2em; flex: none; }
+.footer__rights i { align-self: center; inline-size: .25em; block-size: .25em; border-radius: 50%; background: currentColor; }
+.footer .footer__rights a { padding-block: 10px; margin-block: -10px; }
+/* السطر كله بخط زليتن مرسوم، والرسمتين قاعدتهم على نفس سطر الكتابة */
+.footer__rights img { display: inline-block; vertical-align: -.16em; }
+.footer__line { inline-size: 16.73em; block-size: 1.04em; }
+.footer__ldd { inline-size: 8.5em; block-size: 1.02em; }
 .footer__about { color: rgb(255 248 238 / .7); max-inline-size: 30ch; line-height: 1.8; }
 @media (min-width: 768px) {
   .footer__grid { grid-template-columns: 2fr 1fr 1fr; }
