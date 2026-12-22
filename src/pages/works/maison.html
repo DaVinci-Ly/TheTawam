@@ -37,9 +37,13 @@
           </p>
         </div>
         <div class="m-door__stage" aria-hidden="true">
-          <img class="m-door__img m-door__img--0 is-on" src="{{root}}img/maison/door-s0.webp" alt="" width="557" height="749" data-door-img>
-          <img class="m-door__img m-door__img--1" src="{{root}}img/maison/door-s1.webp" alt="" width="543" height="815" data-door-img>
-          <img class="m-door__img m-door__img--2" src="{{root}}img/maison/door-s2.webp" alt="" width="638" height="749" data-door-img>
+          <div class="m-door__scene">
+            <img class="m-door__img m-door__base" src="{{root}}img/maison/door-base.webp" alt="" width="638" height="749">
+            <span class="m-door__leaf m-door__leaf--l"><i class="m-door__face"></i><i class="m-door__face m-door__face--out"></i><i class="m-door__edge"></i></span>
+            <span class="m-door__leaf m-door__leaf--r"><i class="m-door__face"></i><i class="m-door__face m-door__face--out"></i><i class="m-door__edge"></i></span>
+          </div>
+          <img class="m-door__img m-door__open" src="{{root}}img/maison/door-s2.webp" alt="" width="638" height="749">
+          <img class="m-door__img m-door__paint" src="{{root}}img/maison/door-s0.webp" alt="" width="557" height="749">
         </div>
       </div>
     </div>

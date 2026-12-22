@@ -286,29 +286,42 @@
     rio.observe(fig);
   });
 
-  /* باب ميزون: ينفتح على ثلاث مراحل مع النزول، والجملة تكمل معاه */
+  /* باب ميزون: الدرفتين يدوروا مع النزول، والحركة تلحق الإصبع بنعومة بدل ما تقفز معاه */
   d.querySelectorAll('[data-door]').forEach(function (sec) {
-    var imgs = sec.querySelectorAll('[data-door-img]');
+    var stage = sec.querySelector('.m-door__stage');
     var words = sec.querySelectorAll('[data-step]');
-    var cur = -1, ticking = false;
-    var set = function (st) {
-      if (st === cur) return;
-      cur = st;
-      [].forEach.call(imgs, function (im, i) { im.classList.toggle('is-on', i === st); });
+    var step = -1, now = -1, raf = 0, last = 0;
+    var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var ease = function (x) { return x * x * (3 - 2 * x); };
+    var setStep = function (st) {
+      if (st === step) return;
+      step = st;
       [].forEach.call(words, function (w) { w.classList.toggle('is-on', +w.getAttribute('data-step') <= st); });
       sec.setAttribute('data-stage', st);
     };
-    if (reduce) { sec.classList.add('is-static'); set(2); return; }
-    var update = function () {
-      ticking = false;
-      var r = sec.getBoundingClientRect();
+    if (reduce) { sec.classList.add('is-static'); setStep(2); return; }
+    var goal = function () {
       var total = sec.offsetHeight - window.innerHeight;
-      var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
-      set(p < 0.25 ? 0 : p < 0.55 ? 1 : 2);
+      return total > 0 ? clamp(-sec.getBoundingClientRect().top / total) : 1;
     };
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    var draw = function (p) {
+      stage.style.setProperty('--paint', (1 - ease(clamp((p - 0.02) / 0.14))).toFixed(4));
+      stage.style.setProperty('--open', ease(clamp((p - 0.12) / 0.66)).toFixed(4));
+      stage.style.setProperty('--full', ease(clamp((p - 0.76) / 0.1)).toFixed(4));
+      setStep(p < 0.25 ? 0 : p < 0.55 ? 1 : 2);
+    };
+    var tick = function (t) {
+      var g = goal(), dt = last ? Math.min(64, t - last) : 16;
+      last = t;
+      now += (g - now) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(g - now) < 0.0008) now = g;
+      draw(now);
+      if (now === g) { raf = 0; last = 0; } else raf = requestAnimationFrame(tick);
+    };
+    var wake = function () { if (!raf && goal() !== now) raf = requestAnimationFrame(tick); };
+    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('resize', wake);
+    now = goal(); draw(now);
   });
 
   /* القاموس: كل فقرة تفتح تعريفها */

@@ -870,20 +870,42 @@
 .m-door__hint svg { inline-size: 18px; block-size: 18px; animation: hint-bob 1600ms ease-in-out infinite; }
 @keyframes hint-bob { 50% { transform: translateY(4px); } }
 .m-door[data-stage="2"] .m-door__hint { opacity: 0; }
-.m-door__stage { position: relative; block-size: min(40svh, 380px); aspect-ratio: 640 / 700; }
-/* القياسات من الأصول: الأبواب الثلاثة على نفس الارتفاع والمحور */
-.m-door__img { position: absolute; block-size: auto; max-inline-size: none; opacity: 0; transition: opacity 450ms var(--ease-out); filter: drop-shadow(0 20px 26px rgb(15 42 85 / .18)); }
-.m-door__img.is-on { opacity: 1; }
-.m-door__img--0 { left: 6.81%; top: -6.52%; inline-size: 87.03%; }
-.m-door__img--1 { left: 7.45%; top: -4.17%; inline-size: 84.94%; }
-.m-door__img--2 { left: .34%; top: 0; inline-size: 99.8%; }
+/* الباب مجسّم: إطار وداخل الدار ثابتين، ودرفتين يدوروا على مفصّلاتهم مع النزول.
+   القياسات محسوبة من الصورة الأصلية، فالنهاية تطابقها بالضبط:
+   --open من 0 لـ 1 فتحة الباب، --paint الرسمة المائية، --full الصورة الأصلية */
+.m-door__stage { position: relative; block-size: min(40svh, 380px); aspect-ratio: 640 / 700; container-type: inline-size; --open: 0; --paint: 1; --full: 0; }
+.m-door__scene { position: absolute; inset: 0; perspective: 121.9cqw; perspective-origin: 50.2% 67.6%; }
+.m-door__img { position: absolute; block-size: auto; max-inline-size: none; }
+.m-door__base, .m-door__open { left: .34%; top: 0; inline-size: 99.8%; }
+.m-door__base { filter: drop-shadow(0 20px 26px rgb(15 42 85 / .18)); }
+.m-door__open { opacity: var(--full); will-change: opacity; }
+.m-door__paint { left: 6.81%; top: -6.52%; inline-size: 87.03%; opacity: var(--paint); will-change: opacity; }
+.m-door__leaf {
+  position: absolute; top: 25.43%; inline-size: 22%; block-size: 73.8%; /* أعرض بشعرة باش ما يبانش خط بين الدرفتين */
+  transform-style: preserve-3d; will-change: transform;
+}
+.m-door__leaf--l { left: 28.4%; transform-origin: 0 50%; transform: rotateY(calc(var(--open) * -121.5deg)); }
+.m-door__leaf--r { left: 50%; transform-origin: 100% 50%; transform: rotateY(calc(var(--open) * 121.5deg)); }
+.m-door__face { position: absolute; inset: 0; background: url(../img/maison/door-leaf.webp) 0 0 / 100% 100% no-repeat; }
+.m-door__leaf--r .m-door__face { scale: -1 1; }
+.m-door__face--out { transform: translateZ(2.3cqw); }
+.m-door__edge {
+  position: absolute; top: 0; block-size: 95.24%; inline-size: 2.3cqw;
+  background: linear-gradient(#24539F, #1B4389);
+}
+.m-door__leaf--l .m-door__edge { left: 100%; transform-origin: 0 50%; transform: rotateY(-90deg); }
+.m-door__leaf--r .m-door__edge { right: 100%; transform-origin: 100% 50%; transform: rotateY(90deg); background: linear-gradient(#5E8FD6, #4C80CC); }
+/* الضوء: الدرفتين يغمقوا وهم مسكّرين، وبعد الفتح اليمين تقعد في الظل */
+.m-door__face::after { content: ""; position: absolute; inset: 0 0 4.76%; background: #0E3478; opacity: calc(.3 - .3 * var(--open)); }
+.m-door__leaf--r .m-door__face::after { opacity: calc(.3 + .2 * var(--open)); }
 html:not(.js) .m-door { block-size: auto; }
 html:not(.js) .m-door__sticky { position: static; block-size: auto; }
 html:not(.js) .m-phrase [data-step] { opacity: 1; transform: none; }
-html:not(.js) .m-door__img { opacity: 0; } html:not(.js) .m-door__img--2 { opacity: 1; }
+html:not(.js) .m-door__stage { --full: 1; --paint: 0; } html:not(.js) .m-door__scene { display: none; }
 .m-door.is-static { block-size: auto; }
 .m-door.is-static .m-door__sticky { position: static; block-size: auto; padding-block: calc(60px + var(--s6)) var(--s6); }
-.m-door.is-static .m-door__hint { display: none; }
+.m-door.is-static .m-door__hint, .m-door.is-static .m-door__scene { display: none; }
+.m-door.is-static .m-door__stage { --full: 1; --paint: 0; }
 @media (min-width: 900px) {
   .m-door__sticky { padding-block: 72px 24px; }
   .m-door__grid { grid-template-columns: 1fr 1fr; gap: var(--s8); text-align: start; justify-items: stretch; align-items: center; }
@@ -1031,7 +1053,7 @@ html:not(.js) .m-door__img { opacity: 0; } html:not(.js) .m-door__img--2 { opaci
 .next-card--garnata img { block-size: 120%; bottom: -22%; left: 4%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .m-phrase [data-step], .m-door__img, .zayn__line, .survey__bars i::after { transition: none; }
+  .m-phrase [data-step], .zayn__line, .survey__bars i::after { transition: none; }
   .m-door__hint svg, .plan__status--live::before, .dict__def.is-new { animation: none; }
 }
 
