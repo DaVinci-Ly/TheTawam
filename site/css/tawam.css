@@ -322,20 +322,14 @@ body.has-tabbar { padding-block-end: var(--dock); }
 .footer a { color: rgb(255 248 238 / .82); transition: color var(--dur-fast); }
 .footer a:hover { color: var(--paper); }
 .footer li + li { margin-block-start: var(--s2); }
-/* التوقيع: الحقوق وصانع الموقع بنفس الوزن، وعلى نفس أعمدة التذييل اللي فوقهم */
-.footer__bottom {
-  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5);
+.footer__rights {
   margin-block-start: var(--s7); padding-block-start: var(--s5);
   border-block-start: 1px solid rgb(255 248 238 / .14);
+  font-size: 14px; color: rgb(255 248 238 / .6);
 }
-.footer__sign { display: grid; gap: 4px; align-content: start; font-size: 15px; line-height: 1.6; color: rgb(255 248 238 / .82); }
-.footer__sign small { font-size: 13px; color: rgb(255 248 238 / .6); }
-.footer__sign a { justify-self: start; white-space: nowrap; }
 .footer__about { color: rgb(255 248 238 / .7); max-inline-size: 30ch; line-height: 1.8; }
-.footer__ldd { display: inline-block; inline-size: 14px; block-size: 14px; margin-inline-start: 4px; vertical-align: -1px; }
 @media (min-width: 768px) {
-  .footer__grid, .footer__bottom { grid-template-columns: 2fr 1fr 1fr; }
-  .footer__sign:last-child { grid-column: 2 / -1; }
+  .footer__grid { grid-template-columns: 2fr 1fr 1fr; }
   .footer__grid > :first-child { grid-column: auto; }
 }
 
