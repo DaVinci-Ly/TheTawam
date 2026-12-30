@@ -17,70 +17,185 @@
     else a.addEventListener('click', function (e) { e.preventDefault(); toast('بيانات التواصل تنضاف بعد اعتمادها من الفريق'); });
   });
 
-  /* نموذج التواصل: يوصل لإيميل الفريق عن طريق FormSubmit بدون أي مفتاح
+  /* نموذج التواصل: أربع خطوات، ويوصل لإيميل الفريق عن طريق FormSubmit بدون أي مفتاح
      أول رسالة توصل للإيميل كرسالة تفعيل، يضغطوا عليها مرة وحدة وخلاص
-     لو صار خلل، يطلع رابط يبعت نفس الرسالة على واتساب */
+     نقطتين التوأم هما شريط التقدّم: يقرّبوا من بعض مع كل خطوة ويتلاقوا وقت الإرسال */
   var FORM_URL = 'https://formsubmit.co/ajax/' + CONTACT.email;
   var form = d.querySelector('[data-cform]');
   if (form) {
-    var fieldsBox = form.querySelector('[data-cform-fields]');
-    var done = form.querySelector('[data-cform-done]');
-    var status = form.querySelector('[data-cform-status]');
-    var send = form.querySelector('[data-cform-send]');
-    var unsure = form.querySelector('input[value="مش متأكد"]');
-    var rules = {
-      'cf-name': function (v) { return v.length >= 2; },
-      'cf-brand': function (v) { return v.length >= 2; },
-      'cf-phone': function (v) { var n = v.replace(/[^\d]/g, ''); return n.length >= 9 && n.length <= 15; }
+    var part = function (n) { return form.querySelector('[data-cform-' + n + ']'); };
+    var fieldsBox = part('fields'), done = part('done'), status = part('status'), send = part('send');
+    var back = part('back'), waBtn = part('wa'), say = part('say'), count = part('count'), recap = part('recap');
+    var duo = form.querySelector('[data-duo]');
+    var steps = [].slice.call(form.querySelectorAll('[data-step]'));
+    var services = [].slice.call(form.querySelectorAll('input[name="الخدمة"]'));
+    var phone = d.getElementById('cf-phone');
+    var LAST = steps.length - 1, DRAFT = 'tawam-form', at = 0;
+
+    /* الأرقام العربية تولي إنجليزية */
+    var digits = function (v) {
+      return v.replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; });
     };
+    /* رقم ليبي عشر خانات يبدا بـ 09، أو رقم دولي */
+    var phoneOk = function (v) {
+      var n = digits(v).replace(/[^\d+]/g, '').replace(/^(\+|00)?218(?=9)/, '0');
+      return /^09\d{8}$/.test(n) || /^9\d{8}$/.test(n) || (/^(\+|00)/.test(n) && n.length >= 10 && n.length <= 17);
+    };
+    var two = function (v) { return v.length >= 2; };
+    var rules = { 'cf-brand': two, 'cf-field': two, 'cf-name': two, 'cf-phone': phoneOk };
+
     var setErr = function (input, bad) {
-      var err = d.getElementById(input.id + '-err');
       if (bad) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-      if (err) err.hidden = !bad;
+      d.getElementById(input.id + '-err').hidden = !bad;
     };
-    Object.keys(rules).forEach(function (id) {
-      var el = d.getElementById(id);
-      el.addEventListener('input', function () { if (el.getAttribute('aria-invalid')) setErr(el, !rules[id](el.value.trim())); });
-    });
-    /* «مش متأكد» ما يجيش مع اختيارات ثانية */
-    form.querySelectorAll('input[name="الخدمة"]').forEach(function (c) {
-      c.addEventListener('change', function () {
-        if (!c.checked) return;
-        if (c === unsure) form.querySelectorAll('input[name="الخدمة"]').forEach(function (o) { if (o !== unsure) o.checked = false; });
-        else if (unsure) unsure.checked = false;
+    var groupOk = function (step) {
+      var g = step.querySelector('[data-group]');
+      return !g || !!g.querySelector('input:checked');
+    };
+    /* يرجّع أول خانة ناقصة في الخطوة، أو null */
+    var check = function (step) {
+      var first = null;
+      if (!groupOk(step)) { step.querySelector('[data-err]').hidden = false; first = step.querySelector('[data-group] input'); }
+      step.querySelectorAll('input[required]').forEach(function (el) {
+        var bad = !rules[el.id](el.value.trim());
+        setErr(el, bad); if (bad && !first) first = el;
       });
-    });
+      return first;
+    };
+
+    /* حركة قصيرة للنقطتين: hop نطّة، no هزة راس */
+    var react = function (kind) {
+      if (reduce) return;
+      duo.classList.remove('is-hop', 'is-no'); void duo.offsetWidth; duo.classList.add('is-' + kind);
+    };
+    var look = function (x, y) { duo.style.setProperty('--lx', x + 'px'); duo.style.setProperty('--ly', y + 'px'); duo.classList.add('is-looking'); };
+
     var collect = function () {
       var out = {};
       new FormData(form).forEach(function (v, k) {
-        if (k === 'botcheck' || !String(v).trim()) return;
-        out[k] = out[k] ? out[k] + '، ' + v : String(v).trim();
+        v = String(v).trim();
+        if (k === 'botcheck' || !v) return;
+        out[k] = out[k] ? out[k] + '، ' + v : v;
       });
       return out;
     };
-    var toWhatsApp = function (data) {
-      var lines = ['السلام عليكم، جاي من موقع التوأم'];
+    var store = function (fn) { try { return fn(sessionStorage); } catch (e) { return null; } };
+    var saveDraft = function () {
+      var o = { at: at, text: {}, on: [] };
+      form.querySelectorAll('input[id], textarea').forEach(function (el) { o.text[el.id] = el.value; });
+      form.querySelectorAll('.cform__steps input:checked').forEach(function (el) { o.on.push(el.value); });
+      store(function (s) { s.setItem(DRAFT, JSON.stringify(o)); });
+    };
+    var setStatus = function (text, isErr) { status.textContent = text; status.classList.toggle('is-error', !!isErr); };
+
+    /* ملخص الاختيارات في آخر خطوة، وكل سطر يرجّعك لخطوته */
+    var drawRecap = function () {
+      var data = collect();
+      recap.textContent = '';
+      [[0, data['الخدمة']], [1, data['المشروع']], [2, data['البداية']]].forEach(function (r) {
+        if (!r[1]) return;
+        var li = d.createElement('li'), b = d.createElement('button'), t = d.createElement('span'), e = d.createElement('span');
+        b.type = 'button'; t.textContent = r[1]; e.textContent = 'تعديل';
+        b.append(t, e); b.addEventListener('click', function () { go(r[0]); });
+        li.appendChild(b); recap.appendChild(li);
+      });
+    };
+
+    var go = function (n, quiet) {
+      at = n;
+      steps.forEach(function (s, i) {
+        s.classList.toggle('is-on', i === n); s.classList.toggle('is-past', i < n);
+        s.inert = i !== n;
+      });
+      duo.style.setProperty('--p', n / (LAST + 1));
+      duo.classList.remove('is-looking');
+      say.textContent = steps[n].getAttribute('data-say');
+      count.textContent = (n + 1) + ' من ' + (LAST + 1);
+      back.hidden = n === 0; waBtn.hidden = n !== LAST;
+      send.firstElementChild.textContent = n === LAST ? 'ابعت' : 'التالي';
+      setStatus('');
+      if (n === LAST) drawRecap();
+      if (quiet) return;
+      react('hop'); saveDraft();
+      /* في الحاسوب المؤشر يدخل الخانة وحده. في الهاتف ما نفتحوش الكيبورد من غير ما يطلبه */
+      var input = steps[n].querySelector('input[type="text"]');
+      var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      (fine && input ? input : steps[n].querySelector('legend')).focus({ preventScroll: true });
+      var top = form.getBoundingClientRect().top;
+      if (top < 64 || top > window.innerHeight * .3) window.scrollBy({ top: top - 72, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    /* الشريط السفلي يبعد وهو يعبّي، ويرجع أول ما يخلي النموذج أو يكمّل */
+    var started = false, near = false;
+    var filling = function () { d.body.classList.toggle('is-filling', started && near && done.hidden); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { near = es[es.length - 1].isIntersecting; filling(); }, { rootMargin: '-45% 0px -45% 0px' }).observe(form);
+    ['focusin', 'change'].forEach(function (t) { fieldsBox.addEventListener(t, function () { started = true; filling(); }); });
+
+    /* يوقف عند أول خطوة ناقصة قبل «upto» أو فيها */
+    var valid = function (from, upto) {
+      for (var i = from; i <= upto; i++) {
+        var bad = check(steps[i]);
+        if (bad) { if (i !== at) go(i, true); react('no'); bad.focus(); return false; }
+      }
+      return true;
+    };
+
+    form.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el === phone) {
+        var v = digits(el.value), n = v.replace(/\D/g, '');
+        /* 091 234 5678 وهو يكتب، من غير ما نلمسوا الرقم لو يعدّل في النص */
+        if (el.selectionStart === el.value.length && /^09/.test(n) && n.length <= 10 && !/\+/.test(v)) v = [n.slice(0, 3), n.slice(3, 6), n.slice(6)].filter(Boolean).join(' ');
+        if (v !== el.value) el.value = v;
+        el.closest('.field').classList.toggle('is-ok', phoneOk(v));
+      }
+      if (rules[el.id] && el.getAttribute('aria-invalid')) setErr(el, !rules[el.id](el.value.trim()));
+      if (el.type === 'text' || el.type === 'tel' || el.tagName === 'TEXTAREA') look((el.dir === 'ltr' ? 1 : -1) * (Math.min(el.value.length, 24) / 24 * 6 - 3), 4);
+      saveDraft();
+    });
+    form.addEventListener('change', function (e) {
+      var el = e.target, g = el.closest('[data-group]');
+      if (!g) return;
+      /* «مش متأكد» ما يجيش مع اختيارات ثانية */
+      if (el.name === 'الخدمة' && el.checked) services.forEach(function (o) {
+        if (o !== el && (el.value === 'مش متأكد' || o.value === 'مش متأكد')) o.checked = false;
+      });
+      if (el.checked) react('hop');
+      g.parentNode.querySelector('[data-err]').hidden = true;
+      saveDraft();
+    });
+    form.addEventListener('focusin', function (e) { if (e.target.matches('input[type="text"], input[type="tel"], textarea')) look(0, 4); });
+    form.addEventListener('focusout', function () { duo.classList.remove('is-looking'); });
+    /* Enter ينقلك للخانة اللي بعدها، وفي آخر خانة للخطوة اللي بعدها */
+    form.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input[type="text"]')) return;
+      var all = [].slice.call(steps[at].querySelectorAll('input[type="text"], input[type="tel"]'));
+      var next = all[all.indexOf(e.target) + 1];
+      if (next) { e.preventDefault(); next.focus(); }
+    });
+    back.addEventListener('click', function () { if (at) go(at - 1); });
+
+    var finish = function (data) {
+      part('thanks').textContent = 'وصلتنا رسالتك يا ' + data['الاسم'].split(/\s+/)[0];
+      done.style.minHeight = fieldsBox.offsetHeight + 'px';
+      store(function (s) { s.removeItem(DRAFT); });
+      form.reset(); form.querySelectorAll('.is-ok').forEach(function (f) { f.classList.remove('is-ok'); });
+      go(0, true);
+      fieldsBox.hidden = true; done.hidden = false; started = false; filling(); done.focus({ preventScroll: true });
+    };
+    waBtn.addEventListener('click', function () {
+      if (!valid(0, LAST)) return;
+      var data = collect(), lines = ['السلام عليكم، جاي من موقع التوأم'];
       Object.keys(data).forEach(function (k) { lines.push(k + ': ' + data[k]); });
-      var url = 'https://wa.me/' + CONTACT.whatsapp + '?text=' + encodeURIComponent(lines.join('\n'));
-      window.open(url, '_blank', 'noopener');
-    };
-    var setStatus = function (text, isErr) {
-      status.textContent = text; status.classList.toggle('is-error', !!isErr);
-    };
-    var showDone = function () {
-      fieldsBox.hidden = true; done.hidden = false; done.focus();
-    };
+      window.open('https://wa.me/' + CONTACT.whatsapp + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      setStatus('كمّل الإرسال من واتساب');
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (form.botcheck && form.botcheck.checked) return;
-      var first = null;
-      Object.keys(rules).forEach(function (id) {
-        var el = d.getElementById(id), bad = !rules[id](el.value.trim());
-        setErr(el, bad); if (bad && !first) first = el;
-      });
-      if (first) { setStatus('في خانات ناقصة فوق', true); first.focus(); return; }
+      if (send.getAttribute('aria-busy') || form.botcheck.checked) return;
+      if (at < LAST) { if (valid(at, at)) go(at + 1); return; }
+      if (!valid(0, LAST)) return;
       var data = collect();
-      send.setAttribute('aria-busy', 'true'); setStatus('قاعدين نبعتوا…');
+      send.setAttribute('aria-busy', 'true'); setStatus('قاعدين نبعتوا…'); duo.style.setProperty('--p', 1);
       var payload = { _subject: 'رسالة جديدة من الموقع: ' + data['المشروع'], _template: 'table', _captcha: 'false' };
       Object.keys(data).forEach(function (k) { payload[k] = data[k]; });
       fetch(FORM_URL, {
@@ -88,21 +203,23 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload)
       }).then(function (r) { return r.json(); }).then(function (res) {
-        send.removeAttribute('aria-busy');
         if (!res || String(res.success) !== 'true') throw new Error('fail');
-        setStatus(''); form.reset(); showDone();
+        send.removeAttribute('aria-busy'); setStatus(''); finish(data);
       }).catch(function () {
-        send.removeAttribute('aria-busy');
-        setStatus('ما وصلتش، جرّب مرة ثانية أو ', true);
-        var wa = d.createElement('button');
-        wa.type = 'button'; wa.className = 'cform__wa'; wa.textContent = 'ابعتها على واتساب';
-        wa.addEventListener('click', function () { toWhatsApp(data); });
-        status.appendChild(wa);
+        send.removeAttribute('aria-busy'); duo.style.setProperty('--p', LAST / (LAST + 1)); react('no');
+        setStatus('ما وصلتش، جرّب مرة ثانية أو ابعتها على واتساب', true);
       });
     });
-    form.querySelector('[data-cform-again]').addEventListener('click', function () {
-      done.hidden = true; fieldsBox.hidden = false; d.getElementById('cf-name').focus();
-    });
+    part('again').addEventListener('click', function () { done.hidden = true; fieldsBox.hidden = false; go(0); });
+
+    /* لو تحدّثت الصفحة أو رجع ليها، يلقى اللي كتبه */
+    var old = store(function (s) { return JSON.parse(s.getItem(DRAFT)); });
+    if (old && old.text && old.on) {
+      Object.keys(old.text).forEach(function (id) { var el = d.getElementById(id); if (el && form.contains(el)) el.value = old.text[id]; });
+      form.querySelectorAll('.cform__steps input').forEach(function (el) { if (!el.id) el.checked = old.on.indexOf(el.value) > -1; });
+      phone.closest('.field').classList.toggle('is-ok', phoneOk(phone.value));
+    }
+    go(old && old.at > 0 && old.at <= LAST ? old.at : 0, true);
   }
 
   /* شاشة الافتتاح: لمسة تتخطّاها */

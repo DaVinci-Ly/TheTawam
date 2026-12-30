@@ -340,7 +340,7 @@
 /* ---------- التواصل ---------- */
 .contact { padding-block-end: var(--s8); }
 .contact__card {
-  position: relative; overflow: hidden; isolation: isolate;
+  position: relative; overflow: hidden; overflow: clip; isolation: isolate; /* clip: ما يخليش المحتوى يتزحزح لما المؤشر يدخل خانة */
   background: var(--purple); color: var(--paper);
   border-radius: var(--r-xl);
   padding: var(--s7) var(--s5) var(--s6);
@@ -367,14 +367,12 @@
   margin-block-start: var(--s6);
   background: var(--paper); color: var(--ink);
   border-radius: var(--r-lg);
-  padding: var(--s5) var(--s4) var(--s5);
+  padding: var(--s4) var(--s4) var(--s5);
   box-shadow: 0 24px 48px -24px rgb(28 20 38 / .45);
 }
-.cform__fields { display: grid; gap: var(--s5); }
 .field { display: grid; gap: var(--s2); min-inline-size: 0; border: 0; margin: 0; padding: 0; }
-.field > label, .field legend { font-weight: 600; font-size: 15px; color: var(--ink); padding: 0; }
-.field > label span, .field legend span { font-weight: 400; font-size: 13px; color: var(--ink-muted); margin-inline-start: 6px; }
-.field legend { margin-block-end: var(--s2); }
+.field > label { font-weight: 600; font-size: 15px; color: var(--ink); padding: 0; }
+.field > label span { font-weight: 400; font-size: 13px; color: var(--ink-muted); margin-inline-start: 6px; }
 .field input[type="text"], .field input[type="tel"], .field textarea {
   inline-size: 100%; font: inherit; font-size: 16px; color: var(--ink);
   background: #fff; border: 1.5px solid var(--line); border-radius: var(--r-md);
@@ -383,61 +381,121 @@
 }
 .field input[dir="ltr"] { text-align: right; }
 .field input[dir="ltr"]:not(:placeholder-shown) { text-align: left; }
-.field textarea { resize: vertical; min-block-size: 112px; line-height: 1.7; }
+.field textarea { resize: vertical; min-block-size: 92px; line-height: 1.7; }
 .field ::placeholder { color: #A89DB2; }
 .field input:hover, .field textarea:hover { border-color: #D9BF95; }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px rgb(146 84 211 / .18); }
 .field input[aria-invalid="true"] { border-color: #C43D2B; background: #FFF6F4; }
 .field__err { font-size: 13px; color: #B23422; font-weight: 600; }
 
-/* اختيارات على شكل حبوب */
-.pick { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.pick label { position: relative; cursor: pointer; }
-.pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.pick span {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-block-size: 42px; padding: 8px 16px; border-radius: var(--r-pill);
-  background: #fff; border: 1.5px solid var(--line);
-  font-size: 15px; font-weight: 500; color: var(--ink);
-  transition: background-color .2s, border-color .2s, color .2s;
-}
-.pick label:hover span { border-color: #D9BF95; }
-.pick input:checked + span { background: var(--purple-100); border-color: var(--purple); color: var(--purple-700); font-weight: 600; }
-.pick input[type="checkbox"]:checked + span::before {
-  content: ""; inline-size: 14px; block-size: 14px; flex: none;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.pick input:focus-visible + span { outline: 2px solid var(--purple-700); outline-offset: 2px; }
+/* نقطتين التوأم: شريط التقدّم. --p من 0 (بعاد) لـ 1 (لاصقين) */
+.duo { --t: 40px; --p: 0; --lx: 0px; --ly: 0px; container-type: inline-size; position: relative; block-size: var(--t); }
+.duo::before { content: ""; position: absolute; inset-inline: calc(var(--t) + 6px); clip-path: inset(0 calc((50cqi - var(--t)) * var(--p))); transition: clip-path 640ms var(--ease-out); top: calc(50% - 1px); block-size: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 13px); }
+.duo__t { position: absolute; top: 0; inline-size: var(--t); block-size: var(--t); overflow: visible; transform: translateX(calc(var(--dir) * (50cqi - var(--t)) * var(--p))); transition: transform 640ms var(--ease-spring); }
+.duo__t--a { --dir: -1; right: 0; --eye: #fff; --home: -3px; fill: var(--purple); }
+.duo__t--b { --dir: 1; left: 0; --eye: var(--on-orange); --home: 3px; fill: var(--orange); }
+.duo__eyes { fill: var(--eye); transform: translateX(var(--home)); transition: transform 320ms var(--ease-out); }
+.duo.is-looking .duo__eyes { transform: translate(var(--lx), var(--ly)); }
+.duo__eyes circle { transform-box: fill-box; transform-origin: center; animation: duo-blink 4.6s infinite; }
+.duo__t--b .duo__eyes circle { animation-delay: 1.3s; }
+.duo__joy { display: none; fill: none; stroke: var(--eye); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.duo.is-hop .duo__t { animation: duo-hop 420ms var(--ease-out); }
+.duo.is-hop .duo__t--b { animation-delay: 70ms; }
+.duo.is-no .duo__t { animation: duo-no 400ms ease-in-out; }
+@keyframes duo-blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
+@keyframes duo-hop { 40% { translate: 0 -9px; scale: .97 1.05; } 80% { translate: 0 0; scale: 1.05 .94; } }
+@keyframes duo-no { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
 
+.cform__say { display: flex; justify-content: space-between; margin-block-start: var(--s2); font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+.cform__say span:first-child { color: var(--purple-700); }
+
+/* الخطوات فوق بعضها في نفس المكان، فالبطاقة ما تتحركش والزر يقعد تحت الإصبع */
+.cform__steps { display: grid; margin-block-start: var(--s3); }
+.cstep { display: grid; gap: var(--s4); align-content: start; min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.js .cstep {
+  grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateX(-28px);
+  transition: opacity 200ms var(--ease-out), transform 360ms var(--ease-out), visibility 0s 200ms;
+}
+.js .cstep.is-past { transform: translateX(28px); }
+.js .cstep.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 320ms var(--ease-out) 90ms, transform 420ms var(--ease-out) 60ms, visibility 0s; }
+.cstep__q { padding: 0; margin-block-end: var(--s3); font-weight: 700; font-size: clamp(24px, 6vw, 28px); line-height: 1.35; outline: none; }
+.cstep__hint { margin-block-start: calc(var(--s2) * -1); font-size: 15px; color: var(--ink-muted); }
+
+/* الاختيارات: مربعات للخدمات وأسطر للموعد */
+.tiles, .rows { display: grid; gap: var(--s2); }
+.tiles { grid-template-columns: 1fr 1fr; }
+.tiles label, .rows label { position: relative; cursor: pointer; }
+.tiles input, .rows input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.tiles span, .rows span {
+  position: relative; display: flex; block-size: 100%;
+  background: #fff; border: 1.5px solid var(--line); border-radius: 16px;
+  font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ink);
+  transition: background-color .2s, border-color .2s, color .2s, transform var(--dur) var(--ease-spring);
+}
+.tiles span { flex-direction: column; gap: 4px; padding: 10px 12px; font-size: 14px; }
+.rows span { align-items: center; min-block-size: 52px; padding: 10px 16px; }
+.tiles svg { inline-size: 24px; block-size: 24px; color: var(--purple); transition: transform var(--dur) var(--ease-spring); }
+.tiles span::after, .rows span::after {
+  content: ""; position: absolute; inset-inline-end: 12px; inline-size: 22px; block-size: 22px; border-radius: 50%;
+  background: var(--purple) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 14px no-repeat;
+  opacity: 0; transform: scale(.4); transition: opacity .15s, transform 380ms var(--ease-spring);
+}
+.tiles span::after { top: 10px; }
+.rows span::after { top: calc(50% - 11px); }
+.tiles :checked + span, .rows :checked + span { background: var(--purple-100); border-color: var(--purple); color: var(--purple-700); }
+.tiles :checked + span::after, .rows :checked + span::after { opacity: 1; transform: none; }
+.tiles :checked + span svg { transform: rotate(-8deg) scale(1.1); }
+.tiles label:active span, .rows label:active span { transform: scale(.97); }
+.tiles :focus-visible + span, .rows :focus-visible + span { outline: 2px solid var(--purple-700); outline-offset: 2px; }
+@media (hover: hover) { .tiles label:hover :not(:checked) + span, .rows label:hover :not(:checked) + span { border-color: #D9BF95; } }
+
+/* علامة صح جنب الرقم لما يكمل */
+.field.is-ok input { border-color: var(--success); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E7F55' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") right 14px center / 20px no-repeat; }
+
+.recap { display: grid; border-block-start: 1px solid var(--line); }
+.recap:empty { display: none; }
+.recap li + li { border-block-start: 1px solid var(--line); }
+.recap button { inline-size: 100%; min-block-size: 44px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-size: 14px; text-align: start; }
+.recap span:first-child { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recap span:last-child { flex: none; font-weight: 600; color: var(--purple-700); }
+
+.cform__nav { display: flex; gap: var(--s2); margin-block-start: var(--s5); }
+.cform__back { flex: none; display: grid; place-items: center; inline-size: 60px; block-size: 60px; border-radius: 50%; background: var(--purple-100); color: var(--purple-700); animation: cf-pop 360ms var(--ease-spring); transition: transform var(--dur-fast) var(--ease-out); }
+.cform__back svg { inline-size: 24px; block-size: 24px; }
+.cform__back:active { transform: scale(.92); }
 .cform__hp { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
-.cform__send { inline-size: 100%; margin-block-start: var(--s1); }
-.cform__send svg { transform: scaleX(-1); }
+.cform__send { flex: 1; }
 .cform__send[aria-busy="true"] { opacity: .7; pointer-events: none; }
-.cform__status { font-size: 14px; color: var(--ink-muted); text-align: center; }
+.cform__status { margin-block-start: var(--s3); font-size: 14px; color: var(--ink-muted); text-align: center; }
 .cform__status:empty { display: none; }
 .cform__status.is-error { color: #B23422; font-weight: 600; }
 
-.cform__done { text-align: center; padding-block: var(--s6) var(--s4); display: grid; justify-items: center; gap: var(--s3); outline: none; }
-.cform__done p { color: var(--ink-muted); }
+.cform__done { text-align: center; align-content: center; padding-block: var(--s6) var(--s4); display: grid; justify-items: center; gap: var(--s3); outline: none; }
+.cform__done p { color: var(--ink-muted); text-wrap: balance; }
 .cform__done .btn { margin-block-start: var(--s3); }
-.cform__check {
-  inline-size: 64px; block-size: 64px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--orange); color: var(--on-orange);
-}
-.cform__check svg { inline-size: 30px; block-size: 30px; }
-@media (prefers-reduced-motion: no-preference) {
-  .cform__done:not([hidden]) .cform__check { animation: cf-pop .5s cubic-bezier(.3, 1.5, .5, 1); }
+/* النقطتين تلاقوا: يضحكوا وينطّوا وتطلع نقط صغيرة بلون البراند */
+.duo--done { --t: 84px; --p: 1; inline-size: 168px; margin-block-end: var(--s3); }
+.duo--done::before { inset: 50% auto auto 50%; inline-size: 9px; block-size: 9px; margin: -5px; border-radius: 50%; background: none; animation: duo-burst 900ms var(--ease-out) both; }
+.duo--done .duo__eyes { display: none; }
+.duo--done .duo__joy { display: block; }
+.duo--done .duo__t { animation: duo-joy 620ms var(--ease-out) 2; }
+.duo--done .duo__t--b { animation-delay: 90ms; }
+@keyframes duo-joy { 35% { translate: 0 -18px; scale: .96 1.06; } 75% { translate: 0 0; scale: 1.06 .92; } }
+@keyframes duo-burst {
+  from { opacity: 1; box-shadow: 0 0 var(--orange), 0 0 var(--purple), 0 0 var(--orange), 0 0 var(--purple), 0 0 var(--orange), 0 0 var(--purple); }
+  60% { opacity: 1; }
+  to { opacity: 0; box-shadow: -120px -34px var(--orange), -84px -78px var(--purple), -28px -96px var(--orange), 34px -92px var(--purple), 88px -72px var(--orange), 118px -28px var(--purple); }
 }
 @keyframes cf-pop { from { transform: scale(.4); opacity: 0; } }
 
 @media (min-width: 600px) {
   .cform { padding: var(--s6); }
-  .cform__fields { grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s4); }
-  .cform__fields > .field--chips, .cform__fields > .field:has(textarea), .cform__send, .cform__status { grid-column: 1 / -1; }
-  .cform__send { inline-size: auto; justify-self: start; }
+  .tiles span { min-block-size: 56px; flex-direction: row; align-items: center; gap: 10px; padding-inline: 14px; font-size: 15px; }
+  .duo:not(.duo--done) { --t: 48px; }
+  .tiles span::after { top: calc(50% - 11px); }
+  .rows { grid-template-columns: repeat(3, 1fr); }
+  .cstep { grid-template-columns: 1fr 1fr; }
+  .cstep > :not(.field), .cstep > .field:has(#cf-link, textarea) { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) {
   .contact__card { padding: var(--s8); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; gap: var(--s6) var(--s8); align-items: start; }
@@ -446,4 +504,16 @@
   .cform { grid-column: 2; grid-row: 1 / span 2; }
   .contact__alt { grid-column: 1; grid-row: 2; align-self: end; margin-block-start: 0; }
 }
-.cform__wa { font: inherit; font-weight: 700; color: var(--purple-700); text-decoration: underline; text-underline-offset: 4px; }
+.cform__wa { display: block; margin: var(--s2) auto 0; min-block-size: 44px; font-weight: 600; font-size: 15px; color: var(--purple-700); text-decoration: underline; text-underline-offset: 5px; }
+.cform__wa[hidden] { display: none; }
+
+/* لما يبدا يعبّي النموذج في الهاتف الشريط السفلي يبعد، باش ما يغطّيش الزر ولا الخانة فوق الكيبورد */
+@media (max-width: 899px) {
+  .tabbar { transition: translate var(--dur) var(--ease-out), visibility 0s; }
+  .is-filling .tabbar { translate: 0 calc(100% + 40px); visibility: hidden; transition: translate var(--dur) var(--ease-out), visibility 0s var(--dur); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .cstep, .js .cstep.is-past { transform: none; }
+  .duo *, .duo::before, .cform__back { animation: none !important; }
+  .duo--done::before { display: none; }
+}
