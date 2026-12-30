@@ -186,6 +186,7 @@
 .ad__play small { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .ad__screen:hover .ad__play { scale: 1.05; } }
 .ad__play:active { scale: .95; }
+@media (max-width: 599px) { .ad__play { min-block-size: 44px; gap: 7px; padding: 0 14px 0 12px; font-size: 15px; } .ad__play svg { inline-size: 20px; } .ad__play small { font-size: 13px; } }
 @media (min-width: 900px) {
   .ad__card { grid-template-columns: 1fr 1.9fr; align-items: center; gap: var(--s7); padding: var(--s5) var(--s7) var(--s5) var(--s5); }
   .ad__text { padding: 0; }
@@ -250,6 +251,13 @@
   .work:hover .work__img { transform: translateY(-6px) scale(1.03); }
 }
 .work:active { transform: scale(.985); }
+
+/* أصغر الهواتف: البطاقة أطول شوي باش العنوان ما ينزلش على الصور */
+@media (max-width: 349px) {
+  .work { aspect-ratio: 5 / 7; }
+  .work .work__metric { max-inline-size: none; padding: 8px 12px; font-size: 12.5px; white-space: nowrap; }
+  .work .work__metric b { font-size: 16px; }
+}
 
 /* عالم كل عميل */
 .work--garnata {
