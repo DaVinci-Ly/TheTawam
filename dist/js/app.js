@@ -315,6 +315,173 @@
     update();
   });
 
+  /* الواجهة الحية: باب الحاجة غرناطة، والنورس، والسباق
+     كل شي يوقف لما الواجهة تطلع من الشاشة، والصور الزايدة تنزل بعد ما تكمل الصفحة */
+  var scene = d.querySelector('[data-scene]');
+  if (scene) {
+    var hero = scene.closest('.hero');
+    var actor = function (n) { return scene.querySelector('[data-actor="' + n + '"]'); };
+    var door = actor('door'), gull = actor('gull');
+    var bubble = scene.querySelector('[data-bubble]'), bText = scene.querySelector('[data-bubble-text]'), bActs = scene.querySelector('[data-bubble-acts]');
+    var poses = [].slice.call(scene.querySelectorAll('[data-pose]'));
+    var flyer = hero.querySelector('[data-flyer]');
+    var racers = { khat: hero.querySelector('[data-racer="khat"]'), fat: hero.querySelector('[data-racer="fat"]') };
+    var visible = true, hideT, doorT, pose = 0, line = 0, racing = false, flying = false;
+
+    var loaded = false;
+    var loadRest = function () {
+      if (loaded) return; loaded = true;
+      hero.querySelectorAll('img[data-src]').forEach(function (img) { img.src = img.getAttribute('data-src'); });
+    };
+    /* تشتغل لما الصورة تجهز، ولو ما نزلتش ما نعلقوش */
+    var ready = function (imgs, fn) {
+      loadRest();
+      Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(fn);
+    };
+    scene.addEventListener('pointerover', loadRest, { once: true, passive: true });
+    var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(loadRest); };
+    if (d.readyState === 'complete') later(); else window.addEventListener('load', later);
+
+    /* وين يبص النورس */
+    var moved = 0, busy = 0, aim = 0;
+    var clamp = function (v) { return Math.max(-1, Math.min(1, v)).toFixed(2); };
+    /* نكتبوا الاتجاه مرة وحدة، والنعومة على transition في التنسيق */
+    var look = function (nx, ny) {
+      if (reduce || !visible) return;
+      window.cancelAnimationFrame(aim);
+      aim = window.requestAnimationFrame(function () { scene.style.setProperty('--lx', clamp(nx)); scene.style.setProperty('--ly', clamp(ny)); });
+    };
+    var follow = function (e) {
+      if (!visible || Date.now() < busy) return;
+      moved = Date.now();
+      var r = gull.getBoundingClientRect();
+      look((e.clientX - r.left - r.width * .55) / (window.innerWidth * .3), (e.clientY - r.top - r.height * .3) / (window.innerHeight * .35));
+    };
+    window.addEventListener('pointermove', follow, { passive: true });
+    window.addEventListener('pointerdown', follow, { passive: true });
+    if (!reduce) window.setInterval(function () {
+      if (!visible || d.hidden || Date.now() - moved < 2600 || Date.now() < busy) return;
+      look(Math.random() * 1.8 - .9, Math.random() * 1.1 - .5);
+    }, 2400);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      visible = es[es.length - 1].isIntersecting;
+      scene.classList.toggle('is-away', !visible);
+    }).observe(hero);
+
+    /* الفقاعة */
+    var hush = function () { window.clearTimeout(hideT); bubble.classList.remove('is-on'); scene.classList.remove('is-talking'); };
+    var keep = function (ms, fn) {
+      window.clearTimeout(hideT);
+      hideT = window.setTimeout(function again() {
+        if (bubble.contains(d.activeElement) || bubble.matches(':hover')) { hideT = window.setTimeout(again, 1500); return; }
+        fn();
+      }, ms);
+    };
+    /* acts: روابط [نص، رابط] أو أزرار [نص، دالة، اسم] */
+    var speak = function (from, text, acts, ms, onEnd) {
+      bubble.setAttribute('data-from', from); bText.textContent = text; bActs.textContent = '';
+      (acts || []).forEach(function (a) {
+        var el = d.createElement(typeof a[1] === 'string' ? 'a' : 'button');
+        el.textContent = a[0];
+        if (el.tagName === 'A') el.href = a[1]; else { el.type = 'button'; el.addEventListener('click', a[1]); }
+        if (a[2]) el.setAttribute('data-pick', a[2]);
+        bActs.appendChild(el);
+      });
+      bubble.classList.add('is-on'); scene.classList.add('is-talking', 'is-played');
+      keep(ms || 6000, onEnd || hush);
+    };
+    var page = function (name) { return d.querySelector('.works a[href*="' + name + '"]').getAttribute('href'); };
+
+    /* الباب: دقتين، وبعدها يفتح وتطلع بالحلو */
+    var LINES = ['يحلي أيامك ويزهيها قدامك', 'نجربوه، شن خسرنا؟'];
+    var shut = function () {
+      window.clearTimeout(doorT);
+      if (door.classList.contains('is-open')) hush();
+      door.classList.remove('is-open', 'is-knock'); scene.classList.remove('has-guest');
+      door.setAttribute('aria-expanded', 'false');
+    };
+    door.addEventListener('click', function () {
+      if (door.classList.contains('is-open')) { shut(); return; }
+      if (door.classList.contains('is-knock')) return;
+      hush(); door.classList.add('is-knock'); scene.classList.add('is-played');
+      busy = Date.now() + 3000; look(1, -.1);
+      ready([door.querySelector('.door__haja')], function () {
+        doorT = window.setTimeout(function () {
+          door.classList.remove('is-knock'); door.classList.add('is-open'); scene.classList.add('has-guest');
+          door.setAttribute('aria-expanded', 'true');
+          doorT = window.setTimeout(function () {
+            speak('door', LINES[line++ % LINES.length], [['شوف قصتها', page('garnata')]], 7000, shut);
+          }, reduce ? 0 : 620);
+        }, reduce ? 0 : 380);
+      });
+    });
+
+    /* النورس يبدّل لبسته */
+    var SAYS = ['معاك الأستاذ نورس، مندوب', 'تعلّمها ونورسها', 'أني النورس الذكي', 'أني النورس الواعر', 'أني النورس الحادق'];
+    gull.addEventListener('click', function () {
+      shut();
+      var next = (pose + 1) % poses.length;
+      ready([poses[next].querySelector('img')], function () {
+        poses[pose].classList.remove('is-on'); poses[next].classList.add('is-on'); pose = next;
+        speak('gull', SAYS[pose], [['شوف حملته', page('nawras')]], 5000);
+      });
+    });
+
+    /* الشحنة تطير على عرض الواجهة */
+    var cross = function (el, frames, ms, ease) {
+      el.classList.add('is-on');
+      var a = el.animate(frames, { duration: ms, easing: ease, fill: 'both' });
+      a.onfinish = function () { el.classList.remove('is-on'); a.cancel(); };
+      return a;
+    };
+    actor('fly').addEventListener('click', function () {
+      scene.classList.add('is-played');
+      if (flying || reduce || !flyer.animate) { if (!flying) speak('gull', 'نورسها وخلاص', [['شوف الحملة', page('nawras')]]); return; }
+      flying = true;
+      ready([flyer], function () {
+        var w = hero.clientWidth, s = flyer.offsetWidth;
+        busy = Date.now() + 2400; look(-1, -.8); window.setTimeout(function () { look(1, -1); }, 700);
+        cross(flyer, [
+          { transform: 'translate(' + -s + 'px, 90px) rotate(-10deg)' },
+          { transform: 'translate(' + (w - s) / 2 + 'px, -10px) rotate(-2deg)', offset: .5 },
+          { transform: 'translate(' + w + 'px, -120px) rotate(-14deg)' }
+        ], 1900, 'cubic-bezier(.35, .1, .6, .95)');
+        window.setTimeout(function () { flying = false; }, 1950);
+      });
+    });
+
+    /* خت ولا فت */
+    var race = function (pick) {
+      if (racing) return; racing = true; hush();
+      var win = Math.random() < .5 ? 'khat' : 'fat';
+      var over = function () {
+        racing = false;
+        speak('race', win === pick ? 'ربحت السباق!' : 'وصلوا قبلك!', [['عاودها', ask], ['شوف الحملة', page('jetclean')]], 7000);
+      };
+      if (reduce || !flyer.animate) { over(); return; }
+      ready([racers.khat.firstElementChild, racers.fat.firstElementChild], function () {
+        var w = hero.clientWidth;
+        busy = Date.now() + 2300; look(-1, 1); window.setTimeout(function () { look(1, .9); }, 420);
+        ['khat', 'fat'].forEach(function (k) {
+          var s = racers[k].offsetWidth, first = k === win;
+          cross(racers[k], [
+            { transform: 'translateX(' + -s * 2 + 'px)' },
+            { transform: 'translateX(' + (w * .42 - (first ? s * .75 : 0)) + 'px)', offset: .5 },
+            { transform: 'translateX(' + (w + s) + 'px)' }
+          ], first ? 1500 : 1820, 'linear');
+        });
+        window.setTimeout(over, 1500);
+      });
+    };
+    function ask() {
+      shut();
+      speak('race', 'خت ولا فت؟', [['خت', function () { race('khat'); }, 'khat'], ['فت', function () { race('fat'); }, 'fat']], 9000);
+    }
+    actor('race').addEventListener('click', function () { if (!racing) ask(); });
+
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); hush(); } });
+  }
+
   /* إطلالات النورس */
   d.querySelectorAll('[data-looks]').forEach(function (stage) {
     var card = stage.closest('[data-looks-root]') || stage.closest('.char');

@@ -7,7 +7,7 @@
 .section-head .t-h2 { margin-block-start: var(--s3); }
 
 /* ---------- البداية ---------- */
-.hero { padding-block: var(--s6) var(--s7); overflow: clip; }
+.hero { position: relative; padding-block: var(--s6) var(--s7); overflow: hidden; overflow: clip; }
 .hero__grid { display: grid; gap: var(--s6); align-items: center; }
 .hero__title { text-wrap: balance; }
 .hero__tag { margin-block-start: clamp(20px, 2.6vw, 34px); /* ما يغطّيش نقاط "جاي" */ font-size: clamp(20px, 5.4vw, 30px); }
@@ -15,32 +15,131 @@
 .hero__lead { margin-block-start: var(--s5); max-inline-size: 30ch; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-block-start: var(--s6); }
 
-/* الملصقات: شخصيات وشعارات من الحملات، مرتّبة كأنها ملصقات على ورقة */
-.stickers {
+/* الواجهة الحية: باب الحاجة غرناطة، والنورس، وملصقات الحملات
+   الحركة كلها transform و opacity، وما فيش فلتر ظل على حاجة تتحرك من الداخل */
+.scene {
+  --lx: 0; --ly: 0; /* وين يبص النورس، من -1 لـ 1 */
+  --t0: 2140ms;
   position: relative;
   inline-size: 100%; max-inline-size: 520px; margin-inline: auto;
   aspect-ratio: 1 / .92;
+  user-select: none; -webkit-user-select: none;
 }
-.sticker {
-  position: absolute;
-  inline-size: auto;
-  filter: drop-shadow(0 14px 22px rgb(28 20 38 / .14));
-  transform: rotate(var(--r, 0deg));
-  animation: sticker-in 720ms var(--ease-spring) both;
-  animation-delay: calc(2140ms + var(--i) * 90ms);
-  user-select: none; -webkit-user-drag: none;
+.no-splash .scene { --t0: 120ms; }
+.actor {
+  position: absolute; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  rotate: var(--r, 0deg);
+  animation: actor-in 720ms var(--ease-spring) calc(var(--t0) + var(--i) * 90ms) backwards;
 }
-.no-splash .sticker { animation-delay: calc(120ms + var(--i) * 90ms); }
-@keyframes sticker-in {
-  from { opacity: 0; transform: translateY(18px) rotate(calc(var(--r, 0deg) + 9deg)) scale(.7); }
-  to   { opacity: 1; transform: rotate(var(--r, 0deg)); }
+.actor img { display: block; -webkit-user-drag: none; pointer-events: none; }
+.actor:focus-visible { outline: 3px solid var(--focus, var(--purple-700)); outline-offset: 4px; border-radius: var(--r-md); }
+@keyframes actor-in { from { opacity: 0; transform: translateY(18px) rotate(9deg) scale(.7); } }
+
+/* الباب: المقاسات نسب من إطار 488×834 */
+.door { --r: 3deg; block-size: 81.5%; aspect-ratio: 488 / 834; inset-inline-start: 7%; top: 8%; container-type: inline-size; }
+.door::before { content: ""; position: absolute; inset: auto -12% -3% -4%; block-size: 7%; background: radial-gradient(closest-side, rgb(28 20 38 / .24), transparent); }
+.door__frame { position: relative; inline-size: 100%; block-size: 100%; }
+.door__glow {
+  position: absolute; left: 9.8%; right: 10.8%; top: 6.4%; bottom: 0;
+  background: radial-gradient(90% 60% at 50% 70%, #FFC879 0%, #E58A3C 38%, #7A3420 78%, #4A2220 100%);
+  opacity: 0; transition: opacity 420ms var(--ease-out);
 }
-.sticker--haja     { --r: 3deg;   block-size: 88%; inset-inline-start: 6%;  top: 8%; }
-.sticker--seagull  { --r: -6deg;  block-size: 58%; inset-inline-end: 3%;   top: 30%;
-  /* الصورة مقصوصة من تحت: نذوّبوا الحافة بدل ما تبان مستقيمة */
-  -webkit-mask: linear-gradient(to bottom, #000 72%, transparent 98%); mask: linear-gradient(to bottom, #000 72%, transparent 98%); }
-.sticker--nawrasha { --r: -8deg;  inline-size: 50%; block-size: auto; inset-inline-end: 4%; top: 4%; }
-.sticker--khatfat  { --r: 10deg;  inline-size: 27%; block-size: auto; inset-inline-start: 46%; bottom: -2%; }
+.door__peek { position: absolute; left: 76.4%; top: 20.1%; inline-size: 33.8%; block-size: auto; transition: transform 420ms var(--ease-out), opacity 1ms; animation: peek-in 620ms var(--ease-spring) calc(var(--t0) + 900ms) backwards; }
+@keyframes peek-in { from { transform: translateX(-102%); } }
+.door__swing { position: absolute; left: 9.8%; top: 5.4%; inline-size: 80.3%; block-size: 94.6%; perspective: 1300px; perspective: 560cqi; perspective-origin: 0 43%; }
+.door__leaf {
+  position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%;
+  transform: rotateY(-44.7deg); transition: transform 520ms var(--ease-out);
+  animation: leaf-in 900ms cubic-bezier(.3, 1.2, .5, 1) calc(var(--t0) + 520ms) backwards;
+}
+@keyframes leaf-in { from { transform: rotateY(0deg); } }
+.door__leaf img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: opacity 1ms 110ms; }
+.door__edge { position: absolute; left: 100%; top: 0; block-size: 100%; inline-size: 4.85%; background: linear-gradient(90deg, #2A1512, #7A4430 14% 88%, #2A1512); transform-origin: 0 50%; transform: rotateY(90deg); }
+.door__back { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #5A2F22 0 1.4%, #8A5039 1.4% 20%); box-shadow: inset 0 0 0 2px #2A1512; transform: translateZ(-3.2cqi); }
+/* هي داخل الباب: العمود اليمين يغطّي يدها، والصندوق يطلع لبرّا من اليسار */
+.door__out { position: absolute; inset: 0; clip-path: inset(-10% 9.6% 0 -60%); pointer-events: none; }
+.door__haja { position: absolute; bottom: 0; left: -27%; inline-size: 130%; max-inline-size: none; block-size: auto; opacity: 0; transform: translate(9%, 3%) scale(.62); transform-origin: 62% 100%; transition: transform 260ms var(--ease-out), opacity 160ms; }
+.door__knock { position: absolute; left: 29%; bottom: 15%; font-size: clamp(14px, 7.4cqi, 17px); white-space: nowrap; transition: opacity var(--dur-fast), transform var(--dur); animation: knock-in 520ms var(--ease-spring) calc(var(--t0) + 1500ms) backwards; }
+@keyframes knock-in { from { opacity: 0; transform: scale(.4) rotate(-14deg); } }
+.is-played .door__knock, .door.is-open .door__knock { opacity: 0; transform: scale(.7); }
+
+@media (hover: hover) {
+  .door:not(.is-open, .is-knock):hover .door__leaf { transform: rotateY(-50deg); }
+  .door:not(.is-open, .is-knock):hover .door__peek { transform: translateX(-17%); }
+}
+/* actor-in تقعد في القايمة: لو طلعت منها تتعاود من الأول والباب يختفي */
+.door.is-knock { animation: actor-in 720ms var(--ease-spring) calc(var(--t0) + var(--i) * 90ms) backwards, knock 150ms linear 2; }
+@keyframes knock { 30% { transform: translateX(-3px) rotate(-.6deg); } 70% { transform: translateX(3px) rotate(.6deg); } }
+.door.is-knock .door__peek { transform: translateX(-104%); }
+.door.is-open .door__peek { transform: translateX(-104%); opacity: 0; }
+.door.is-open .door__leaf { transform: rotateY(-103deg); transition: transform 820ms cubic-bezier(.3, 1.35, .5, 1); }
+.door.is-open .door__leaf img { opacity: 0; transition-delay: 240ms; } /* الكتابة على الوجه البرّاني بس */
+.door.is-open .door__glow { opacity: 1; }
+.door.is-open .door__haja { opacity: 1; transform: none; transition: transform 640ms var(--ease-spring) 200ms, opacity 160ms 200ms; }
+
+/* النورس */
+.gull { --r: -6deg; block-size: 58%; aspect-ratio: 602 / 700; inset-inline-end: 3%; top: 30%; transition: translate 420ms var(--ease-spring); }
+.gull__lean { position: absolute; inset: 0; transform-origin: 50% 100%; transform: translate(calc(var(--lx) * 5px), calc(var(--ly) * 4px)) rotate(calc(var(--lx) * 4.5deg)); transition: transform 420ms var(--ease-out); }
+.gull__pose { position: absolute; bottom: 0; left: 50%; block-size: var(--h); opacity: 0; translate: -50% 0; transform: scale(.86, .7); transform-origin: 50% 100%; transition: transform 160ms var(--ease-out), opacity 100ms; }
+.gull__pose img { block-size: 100%; inline-size: auto; max-inline-size: none; }
+.gull__pose.is-on { opacity: 1; transform: none; transition: transform 460ms var(--ease-spring) 60ms, opacity 100ms 60ms; }
+.scene.has-guest .gull { translate: -9% 4%; }
+.eye { position: absolute; overflow: hidden; border-radius: 50%; rotate: 8deg; translate: -50% -50%; }
+.eye--a { left: 41.1%; top: 24.4%; inline-size: 4.1%; block-size: 4.5%; }
+.eye--b { left: 72.8%; top: 33.5%; inline-size: 3.9%; block-size: 5.2%; }
+.eye b { position: absolute; left: 50%; top: 50%; inline-size: 64%; block-size: 60%; margin: -31% 0 0 -32%; border-radius: 50%; background: radial-gradient(circle at 66% 32%, #fff 0 11%, transparent 15%), #0D090C; transform: translate(calc(var(--lx) * 36%), calc(var(--ly) * 34%)); transition: transform 260ms var(--ease-out); }
+.eye::after { content: ""; position: absolute; inset: -4%; background: #8E8798; transform: translateY(-104%); animation: blink 5.2s linear calc(var(--t0) + 2s) infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: translateY(-104%); } 97%, 98% { transform: none; } }
+.scene.is-away .eye::after { animation-play-state: paused; }
+
+/* الملصقات */
+.stick { transition: scale var(--dur) var(--ease-spring), opacity var(--dur-fast); }
+.stick img { inline-size: 100%; block-size: auto; filter: drop-shadow(0 12px 16px rgb(28 20 38 / .14)); }
+.stick--nawrasha { --r: -8deg; inline-size: 50%; inset-inline-end: 4%; top: 4%; }
+.stick--khatfat  { --r: 10deg; inline-size: 27%; inset-inline-start: 46%; bottom: -2%; }
+@media (hover: hover) { .stick:hover { scale: 1.06; } }
+.stick:active, .gull:active { scale: .95; }
+.scene.is-talking .stick--nawrasha { opacity: 0; scale: .8; pointer-events: none; }
+
+/* فقاعة الكلام */
+.talk {
+  position: absolute; z-index: 5; inset-inline-end: 0; bottom: 74%;
+  inline-size: max-content; max-inline-size: 66%; padding: 10px 14px;
+  background: #fff; border: 2px solid var(--ink); border-radius: var(--r-lg);
+  visibility: hidden; opacity: 0; transform: translateY(8px) scale(.8); transform-origin: 40% 100%;
+  transition: transform 140ms var(--ease-out), opacity 120ms, visibility 0s 140ms;
+}
+.talk::after { content: ""; position: absolute; left: 40%; bottom: -10px; inline-size: 16px; block-size: 16px; background: #fff; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.talk[data-from="door"] { transform-origin: 100% 70%; }
+.talk[data-from="door"]::after { left: auto; right: -10px; bottom: 22px; border-width: 2px 2px 0 0; }
+.talk.is-on { visibility: visible; opacity: 1; transform: none; transition: transform 420ms var(--ease-spring), opacity 120ms; }
+.talk__text { font-weight: 700; font-size: clamp(16px, 4.4vw, 19px); line-height: 1.5; text-wrap: balance; }
+.talk__acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block-start: var(--s2); }
+.talk__acts:empty { display: none; }
+.talk__acts a, .talk__acts button {
+  display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 56px; padding-inline: var(--s3);
+  border: 0; border-radius: var(--r-pill); background: var(--purple-100); color: var(--purple-700);
+  font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.talk__acts [data-pick="khat"] { background: #1F5FD0; color: #fff; }
+.talk__acts [data-pick="fat"] { background: #1C7A33; color: #fff; }
+@media (max-width: 359px) {
+  .talk { max-inline-size: 84%; bottom: 72%; }
+  .talk__text { font-size: 15px; }
+  .talk__acts { gap: 6px; }
+  .talk__acts a, .talk__acts button { font-size: 14px; }
+}
+
+/* السباق والشحنة الطايرة: يعدّوا على عرض الواجهة كلها */
+.racer, .flyer { position: absolute; left: 0; visibility: hidden; pointer-events: none; z-index: 6; will-change: transform; }
+.racer { bottom: 90px; /* فوق شريط الهاتف */ inline-size: clamp(150px, 17vw, 230px); }
+.racer[data-racer="fat"] { bottom: 66px; z-index: 7; }
+@media (min-width: 900px) { .racer { bottom: 26px; } .racer[data-racer="fat"] { bottom: 2px; } }
+.racer img { display: block; inline-size: 100%; block-size: auto; }
+.racer::before { content: ""; position: absolute; right: 88%; top: 34%; inline-size: 90%; block-size: 40%; background: repeating-linear-gradient(0deg, var(--ink) 0 2px, transparent 2px 12px); opacity: .22; -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000); }
+.flyer { top: 14%; inline-size: clamp(170px, 20vw, 270px); block-size: auto; }
+.racer.is-on, .flyer.is-on { visibility: visible; }
 
 @media (min-width: 900px) {
   .hero { padding-block: var(--s8) var(--s9); }

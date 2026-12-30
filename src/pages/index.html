@@ -61,13 +61,39 @@
         </div>
       </div>
 
-      <div class="stickers" aria-label="شخصيات وملصقات من حملاتنا" role="img">
-        <img class="sticker sticker--haja"    src="img/garnata/door.webp"           alt="" width="564" height="900" style="--i:0">
-        <img class="sticker sticker--seagull" src="img/nawras/seagull-cap.webp"     alt="" width="602" height="700" style="--i:1">
-        <img class="sticker sticker--nawrasha" src="img/nawras/sticker-nawrasha.webp" alt="" width="900" height="309" style="--i:2">
-        <img class="sticker sticker--khatfat" src="img/jetclean/khat-fat.webp"      alt="" width="571" height="700" style="--i:3">
+      <!-- الواجهة الحية: كل شخصية زر. الصور الزايدة (data-src) تنزل بعد ما تكمل الصفحة -->
+      <div class="scene" data-scene role="group" aria-label="شخصيات من حملاتنا، المس أي وحدة فيهم">
+        <button class="actor door" type="button" data-actor="door" aria-label="دق باب الحاجة غرناطة" aria-expanded="false" style="--i: 0">
+          <img class="door__frame" src="img/garnata/door-frame.webp" alt="" width="488" height="834">
+          <span class="door__glow"></span>
+          <img class="door__peek" src="img/garnata/haja-peek.webp" alt="" width="165" height="700">
+          <span class="door__swing"><span class="door__leaf"><i class="door__back"></i><i class="door__edge"></i><img src="img/garnata/door-leaf.webp" alt="" width="392" height="793"></span></span>
+          <span class="door__out"><img class="door__haja" data-src="img/garnata/haja-tray.webp" alt="" width="702" height="661"></span>
+          <span class="door__knock tag">دق الباب</span>
+        </button>
+
+        <button class="actor gull" type="button" data-actor="gull" aria-label="بدّل لبسة النورس" style="--i: 1">
+          <span class="gull__lean" data-gull>
+            <span class="gull__pose is-on" data-pose style="--h: 100%">
+              <img src="img/nawras/seagull-eyes.webp" alt="" width="602" height="700">
+              <i class="eye eye--a"><b></b></i><i class="eye eye--b"><b></b></i>
+            </span>
+            <span class="gull__pose" data-pose style="--h: 104%"><img data-src="img/nawras/seagull-student.webp" alt="" width="369" height="700"></span>
+            <span class="gull__pose" data-pose style="--h: 92%"><img data-src="img/nawras/seagull-smart.webp" alt="" width="658" height="700"></span>
+            <span class="gull__pose" data-pose style="--h: 92%"><img data-src="img/nawras/seagull-strong.webp" alt="" width="485" height="602"></span>
+            <span class="gull__pose" data-pose style="--h: 92%"><img data-src="img/nawras/seagull-hadeq.webp" alt="" width="505" height="615"></span>
+          </span>
+        </button>
+
+        <button class="actor stick stick--nawrasha" type="button" data-actor="fly" aria-label="نورسها، طيّر الشحنة" style="--i: 2"><img src="img/nawras/sticker-nawrasha.webp" alt="" width="900" height="309"></button>
+        <button class="actor stick stick--khatfat" type="button" data-actor="race" aria-label="خت ولا فت، ابدا السباق" style="--i: 3"><img src="img/jetclean/khat-fat.webp" alt="" width="571" height="700"></button>
+
+        <div class="talk" data-bubble><p class="talk__text" data-bubble-text aria-live="polite"></p><div class="talk__acts" data-bubble-acts></div></div>
       </div>
     </div>
+    <img class="flyer" data-flyer data-src="img/nawras/flying.webp" alt="" width="900" height="792">
+    <span class="racer" data-racer="khat"><img data-src="img/jetclean/car-blue.webp" alt="" width="625" height="336"></span>
+    <span class="racer" data-racer="fat"><img data-src="img/jetclean/car-green.webp" alt="" width="624" height="335"></span>
   </section>
 
   <!-- ============ الأعمال ============ -->
