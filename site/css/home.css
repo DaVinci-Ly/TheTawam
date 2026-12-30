@@ -19,7 +19,7 @@
    الحركة كلها transform و opacity، وما فيش فلتر ظل على حاجة تتحرك من الداخل */
 .scene {
   --lx: 0; --ly: 0; /* وين يبص النورس، من -1 لـ 1 */
-  --t0: 2140ms;
+  --t0: 2140ms; --lift: 0px;
   position: relative;
   inline-size: 100%; max-inline-size: 520px; margin-inline: auto;
   aspect-ratio: 1 / .92;
@@ -60,9 +60,6 @@
 /* هي داخل الباب: العمود اليمين يغطّي يدها، والصندوق يطلع لبرّا من اليسار */
 .door__out { position: absolute; inset: 0; clip-path: inset(-10% 9.6% 0 -60%); pointer-events: none; }
 .door__haja { position: absolute; bottom: 0; left: -27%; inline-size: 130%; max-inline-size: none; block-size: auto; opacity: 0; transform: translate(9%, 3%) scale(.62); transform-origin: 62% 100%; transition: transform 260ms var(--ease-out), opacity 160ms; }
-.door__knock { position: absolute; left: 29%; bottom: 15%; font-size: clamp(14px, 7.4cqi, 17px); white-space: nowrap; transition: opacity var(--dur-fast), transform var(--dur); animation: knock-in 520ms var(--ease-spring) calc(var(--t0) + 1500ms) backwards; }
-@keyframes knock-in { from { opacity: 0; transform: scale(.4) rotate(-14deg); } }
-.is-played .door__knock, .door.is-open .door__knock { opacity: 0; transform: scale(.7); }
 
 @media (hover: hover) {
   .door:not(.is-open, .is-knock):hover .door__leaf { transform: rotateY(-50deg); }
@@ -85,22 +82,15 @@
 .gull__pose img { block-size: 100%; inline-size: auto; max-inline-size: none; }
 .gull__pose.is-on { opacity: 1; transform: none; transition: transform 460ms var(--ease-spring) 60ms, opacity 100ms 60ms; }
 .scene.has-guest .gull { translate: -9% 4%; }
-.eye { position: absolute; overflow: hidden; border-radius: 50%; rotate: 8deg; translate: -50% -50%; }
-.eye--a { left: 41.1%; top: 24.4%; inline-size: 4.1%; block-size: 4.5%; }
-.eye--b { left: 72.8%; top: 33.5%; inline-size: 3.9%; block-size: 5.2%; }
-.eye b { position: absolute; left: 50%; top: 50%; inline-size: 64%; block-size: 60%; margin: -31% 0 0 -32%; border-radius: 50%; background: radial-gradient(circle at 66% 32%, #fff 0 11%, transparent 15%), #0D090C; transform: translate(calc(var(--lx) * 36%), calc(var(--ly) * 34%)); transition: transform 260ms var(--ease-out); }
-.eye::after { content: ""; position: absolute; inset: -4%; background: #8E8798; transform: translateY(-104%); animation: blink 5.2s linear calc(var(--t0) + 2s) infinite; }
-@keyframes blink { 0%, 95%, 100% { transform: translateY(-104%); } 97%, 98% { transform: none; } }
-.scene.is-away .eye::after { animation-play-state: paused; }
 
 /* الملصقات */
-.stick { transition: scale var(--dur) var(--ease-spring), opacity var(--dur-fast); }
+.stick { transition: scale var(--dur) var(--ease-spring), translate var(--dur) var(--ease-spring), opacity var(--dur-fast); }
 .stick img { inline-size: 100%; block-size: auto; filter: drop-shadow(0 12px 16px rgb(28 20 38 / .14)); }
 .stick--nawrasha { --r: -8deg; inline-size: 50%; inset-inline-end: 4%; top: 4%; }
 .stick--khatfat  { --r: 10deg; inline-size: 27%; inset-inline-start: 46%; bottom: -2%; }
 @media (hover: hover) { .stick:hover { scale: 1.06; } }
 .stick:active, .gull:active { scale: .95; }
-.scene.is-talking .stick--nawrasha { opacity: 0; scale: .8; pointer-events: none; }
+.scene.is-talking:not(.is-racing) .stick--nawrasha { opacity: 0; scale: .8; pointer-events: none; }
 
 /* فقاعة الكلام */
 .talk {
@@ -113,6 +103,24 @@
 .talk::after { content: ""; position: absolute; left: 40%; bottom: -10px; inline-size: 16px; block-size: 16px; background: #fff; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .talk[data-from="door"] { transform-origin: 100% 70%; }
 .talk[data-from="door"]::after { left: auto; right: -10px; bottom: 22px; border-width: 2px 2px 0 0; }
+/* كلام السباق: لوحة سوداء تطلع من تحت ملصق خت فت، مش من النورس */
+.talk[data-from="race"] {
+  --focus: #fff;
+  bottom: auto; top: 100%; inset-inline-end: auto; left: 40.5%; translate: -50% 0; max-inline-size: none;
+  padding: 22px 16px 14px; background: #0E0E10; color: #fff; border-color: #fff; outline: 2px solid #0E0E10; box-shadow: 5px 5px 0 2px #E0202B;
+  text-align: center; transform: translateY(-24px) scale(.8); transform-origin: 50% 0; overflow: hidden;
+}
+.talk[data-from="race"]::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 10px; background: repeating-conic-gradient(#fff 0 25%, #0E0E10 0 50%) 0 0 / 10px 10px; }
+.talk[data-from="race"]::after { content: none; }
+.talk[data-from="race"].is-on { transform: rotate(-2deg); }
+.talk[data-from="race"] .talk__acts { justify-content: center; flex-wrap: nowrap; }
+.talk[data-from="race"] .talk__acts a { background: #2A2A2F; color: #fff; white-space: nowrap; }
+.talk[data-from="race"] .talk__acts button { background: #E0202B; color: #fff; }
+.talk[data-from="race"] .talk__acts [data-pick="khat"] { background: #1F5FD0; }
+.talk[data-from="race"] .talk__acts [data-pick="fat"] { background: #1C7A33; }
+.stick--khatfat { z-index: 6; }
+.scene.is-racing .stick--khatfat { translate: 0 var(--lift); }
+.scene.is-racing .talk { margin-block-start: calc(var(--lift) - 2px); }
 .talk.is-on { visibility: visible; opacity: 1; transform: none; transition: transform 420ms var(--ease-spring), opacity 120ms; }
 .talk__text { font-weight: 700; font-size: clamp(16px, 4.4vw, 19px); line-height: 1.5; text-wrap: balance; }
 .talk__acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block-start: var(--s2); }
@@ -122,8 +130,6 @@
   border: 0; border-radius: var(--r-pill); background: var(--purple-100); color: var(--purple-700);
   font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
 }
-.talk__acts [data-pick="khat"] { background: #1F5FD0; color: #fff; }
-.talk__acts [data-pick="fat"] { background: #1C7A33; color: #fff; }
 @media (max-width: 359px) {
   .talk { max-inline-size: 84%; bottom: 72%; }
   .talk__text { font-size: 15px; }
@@ -145,6 +151,31 @@
   .hero { padding-block: var(--s8) var(--s9); }
   .hero__grid { grid-template-columns: 1.05fr 1fr; gap: var(--s8); }
   .hero__lead { max-inline-size: 34ch; }
+}
+
+/* ---------- آخر إعلان ---------- */
+.ad__card {
+  --focus: #fff;
+  display: grid; gap: var(--s5); padding: var(--s6) var(--s4) var(--s4);
+  background: radial-gradient(90% 120% at 15% 100%, #4B2478 0%, transparent 62%), #120C1B; color: var(--paper); border-radius: var(--r-xl);
+}
+.ad__text { padding-inline: var(--s2); }
+.ad__text .eyebrow { color: var(--cream); }
+.ad__text .t-h2 { margin-block: var(--s2) var(--s3); text-wrap: balance; }
+.ad__lead { max-inline-size: 34ch; color: #D9CFE4; line-height: 1.8; }
+.ad__more { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: var(--s2); color: var(--cream); font-weight: 600; text-underline-offset: 6px; }
+.ad__screen { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-lg); background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); }
+.ad__screen img, .ad__screen iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; object-fit: cover; }
+.ad__screen img { transition: transform 700ms var(--ease-out); }
+/* الزر يغطّي زر التشغيل المطبوع في اللقطة */
+.ad__play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; inline-size: max(56px, 12.5%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--orange); transition: scale var(--dur) var(--ease-spring); }
+.ad__play svg { inline-size: 46%; fill: var(--on-orange); }
+.ad__time { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: var(--r-pill); background: rgb(0 0 0 / .62); color: #fff; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .ad__screen:hover img { transform: scale(1.03); } .ad__screen:hover .ad__play { scale: 1.08; } }
+.ad__screen:active .ad__play { scale: .94; }
+@media (min-width: 900px) {
+  .ad__card { grid-template-columns: 1fr 1.9fr; align-items: center; gap: var(--s7); padding: var(--s5) var(--s7) var(--s5) var(--s5); }
+  .ad__text { padding: 0; }
 }
 
 /* ---------- الأعمال ---------- */

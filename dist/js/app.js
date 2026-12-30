@@ -369,13 +369,23 @@
     }).observe(hero);
 
     /* الفقاعة */
-    var hush = function () { window.clearTimeout(hideT); bubble.classList.remove('is-on'); scene.classList.remove('is-talking'); };
+    var hush = function () { window.clearTimeout(hideT); bubble.classList.remove('is-on'); scene.classList.remove('is-talking', 'is-racing'); };
     var keep = function (ms, fn) {
       window.clearTimeout(hideT);
       hideT = window.setTimeout(function again() {
         if (bubble.contains(d.activeElement) || bubble.matches(':hover')) { hideT = window.setTimeout(again, 1500); return; }
         fn();
       }, ms);
+    };
+    /* الملصق يرتفع قد ما يلزم باش اللوحة تطلع كاملة تحته، ولو غطّاها شريط الهاتف ننزلوا شوية */
+    var tabbar = d.querySelector('.tabbar');
+    var fit = function () {
+      var gap = parseFloat(window.getComputedStyle(hero).paddingBottom) || 0;
+      var lift = Math.max(14, bubble.offsetHeight + 16 - gap);
+      scene.style.setProperty('--lift', -lift + 'px');
+      var end = hero.getBoundingClientRect().bottom, bar = tabbar ? tabbar.getBoundingClientRect() : null;
+      var limit = bar && bar.height ? bar.top : window.innerHeight;
+      if (end > limit) window.scrollBy({ top: end - limit, behavior: reduce ? 'auto' : 'smooth' });
     };
     /* acts: روابط [نص، رابط] أو أزرار [نص، دالة، اسم] */
     var speak = function (from, text, acts, ms, onEnd) {
@@ -387,13 +397,14 @@
         if (a[2]) el.setAttribute('data-pick', a[2]);
         bActs.appendChild(el);
       });
-      bubble.classList.add('is-on'); scene.classList.add('is-talking', 'is-played');
+      bubble.classList.add('is-on'); scene.classList.add('is-talking'); scene.classList.toggle('is-racing', from === 'race');
+      if (from === 'race') fit();
       keep(ms || 6000, onEnd || hush);
     };
     var page = function (name) { return d.querySelector('.works a[href*="' + name + '"]').getAttribute('href'); };
 
     /* الباب: دقتين، وبعدها يفتح وتطلع بالحلو */
-    var LINES = ['يحلي أيامك ويزهيها قدامك', 'نجربوه، شن خسرنا؟'];
+    var LINES = ['الحلو عليّ أني', 'تعالو نودّكم'];
     var shut = function () {
       window.clearTimeout(doorT);
       if (door.classList.contains('is-open')) hush();
@@ -403,7 +414,7 @@
     door.addEventListener('click', function () {
       if (door.classList.contains('is-open')) { shut(); return; }
       if (door.classList.contains('is-knock')) return;
-      hush(); door.classList.add('is-knock'); scene.classList.add('is-played');
+      hush(); door.classList.add('is-knock');
       busy = Date.now() + 3000; look(1, -.1);
       ready([door.querySelector('.door__haja')], function () {
         doorT = window.setTimeout(function () {
@@ -435,7 +446,6 @@
       return a;
     };
     actor('fly').addEventListener('click', function () {
-      scene.classList.add('is-played');
       if (flying || reduce || !flyer.animate) { if (!flying) speak('gull', 'نورسها وخلاص', [['شوف الحملة', page('nawras')]]); return; }
       flying = true;
       ready([flyer], function () {
@@ -481,6 +491,21 @@
 
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); hush(); } });
   }
+
+  /* الإعلان: مشغّل فيسبوك الرسمي ينزل بعد الضغطة، فما يثقّلش الصفحة */
+  d.querySelectorAll('[data-ad]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      var box = d.createElement('div'), frame = d.createElement('iframe');
+      box.className = link.className;
+      frame.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(link.getAttribute('data-ad')) + '&show_text=false&autoplay=true&width=' + Math.round(link.clientWidth);
+      frame.title = 'إعلان ما توصلهاش نورسها';
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      frame.allowFullscreen = true;
+      box.appendChild(frame); link.replaceWith(box); frame.focus();
+    });
+  });
 
   /* إطلالات النورس */
   d.querySelectorAll('[data-looks]').forEach(function (stage) {
