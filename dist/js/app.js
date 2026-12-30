@@ -369,7 +369,7 @@
     }).observe(hero);
 
     /* الفقاعة */
-    var hush = function () { window.clearTimeout(hideT); bubble.classList.remove('is-on'); scene.classList.remove('is-talking', 'is-racing'); };
+    var hush = function () { window.clearTimeout(hideT); bubble.classList.remove('is-on'); scene.classList.remove('is-gull', 'is-racing'); };
     var keep = function (ms, fn) {
       window.clearTimeout(hideT);
       hideT = window.setTimeout(function again() {
@@ -397,7 +397,7 @@
         if (a[2]) el.setAttribute('data-pick', a[2]);
         bActs.appendChild(el);
       });
-      bubble.classList.add('is-on'); scene.classList.add('is-talking'); scene.classList.toggle('is-racing', from === 'race');
+      bubble.classList.add('is-on'); scene.classList.toggle('is-gull', from === 'gull'); scene.classList.toggle('is-racing', from === 'race');
       if (from === 'race') fit();
       keep(ms || 6000, onEnd || hush);
     };
@@ -450,11 +450,14 @@
       flying = true;
       ready([flyer], function () {
         var w = hero.clientWidth, s = flyer.offsetWidth;
+        /* يعدّي في وسط الجزء اللي يبان توّا من الواجهة، مش فوق الصفحة */
+        var box = hero.getBoundingClientRect(), top = Math.max(box.top, 72), end = Math.min(box.bottom, window.innerHeight);
+        flyer.style.top = Math.max(top, (top + end - flyer.offsetHeight) / 2 - 20) - box.top + 'px';
         busy = Date.now() + 2400; look(-1, -.8); window.setTimeout(function () { look(1, -1); }, 700);
         cross(flyer, [
-          { transform: 'translate(' + -s + 'px, 90px) rotate(-10deg)' },
-          { transform: 'translate(' + (w - s) / 2 + 'px, -10px) rotate(-2deg)', offset: .5 },
-          { transform: 'translate(' + w + 'px, -120px) rotate(-14deg)' }
+          { transform: 'translate(' + -s + 'px, 80px) rotate(-10deg)' },
+          { transform: 'translate(' + (w - s) / 2 + 'px, 0) rotate(-2deg)', offset: .5 },
+          { transform: 'translate(' + w + 'px, -90px) rotate(-14deg)' }
         ], 1900, 'cubic-bezier(.35, .1, .6, .95)');
         window.setTimeout(function () { flying = false; }, 1950);
       });
@@ -492,18 +495,21 @@
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); hush(); } });
   }
 
-  /* الإعلان: مشغّل فيسبوك الرسمي ينزل بعد الضغطة، فما يثقّلش الصفحة */
-  d.querySelectorAll('[data-ad]').forEach(function (link) {
-    link.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      var box = d.createElement('div'), frame = d.createElement('iframe');
-      box.className = link.className;
-      frame.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(link.getAttribute('data-ad')) + '&show_text=false&autoplay=true&width=' + Math.round(link.clientWidth);
-      frame.title = 'إعلان ما توصلهاش نورسها';
-      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-      frame.allowFullscreen = true;
-      box.appendChild(frame); link.replaceWith(box); frame.focus();
+  /* الإعلان: زرنا قبل التشغيل، وأزرار الجهاز نفسه بعده */
+  d.querySelectorAll('[data-ad]').forEach(function (box) {
+    var video = box.querySelector('video'), btn = box.querySelector('button');
+    var idle = function (on) { btn.hidden = !on; video.controls = !on; box.classList.toggle('is-ready', on); };
+    var start = function () {
+      idle(false); video.focus();
+      var p = video.play();
+      if (p) p.catch(function () { /* الجهاز رفض: أزرار التشغيل ظاهرة */ });
+    };
+    idle(true);
+    btn.addEventListener('click', start);
+    video.addEventListener('click', function () { if (!btn.hidden) start(); });
+    video.addEventListener('ended', function () {
+      if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen();
+      video.load(); idle(true); /* يرجع للصورة */
     });
   });
 

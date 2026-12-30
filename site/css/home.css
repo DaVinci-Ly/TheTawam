@@ -90,7 +90,7 @@
 .stick--khatfat  { --r: 10deg; inline-size: 27%; inset-inline-start: 46%; bottom: -2%; }
 @media (hover: hover) { .stick:hover { scale: 1.06; } }
 .stick:active, .gull:active { scale: .95; }
-.scene.is-talking:not(.is-racing) .stick--nawrasha { opacity: 0; scale: .8; pointer-events: none; }
+.scene.is-gull .stick--nawrasha { opacity: 0; scale: .8; pointer-events: none; }
 
 /* فقاعة الكلام */
 .talk {
@@ -101,8 +101,16 @@
   transition: transform 140ms var(--ease-out), opacity 120ms, visibility 0s 140ms;
 }
 .talk::after { content: ""; position: absolute; left: 40%; bottom: -10px; inline-size: 16px; block-size: 16px; background: #fff; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.talk[data-from="door"] { transform-origin: 100% 70%; }
-.talk[data-from="door"]::after { left: auto; right: -10px; bottom: 22px; border-width: 2px 2px 0 0; }
+/* كلام الحاجة: فوق راسها على طول، وبألوان غرناطة */
+.talk[data-from="door"] {
+  --focus: #fff; --gold: #E9CFA6;
+  bottom: 71%; inset-inline-end: auto; left: 72.5%; translate: -50% 0;
+  background: #5E1518; color: #FBF1E1; border-color: var(--gold); text-align: center; transform-origin: 50% 100%;
+}
+.talk[data-from="door"]::after { left: calc(50% - 8px); background: #5E1518; border-color: var(--gold); }
+.talk[data-from="door"] .talk__text { white-space: nowrap; }
+.talk[data-from="door"] .talk__acts { justify-content: center; }
+.talk[data-from="door"] .talk__acts a { background: var(--gold); color: #3E0E10; }
 /* كلام السباق: لوحة سوداء تطلع من تحت ملصق خت فت، مش من النورس */
 .talk[data-from="race"] {
   --focus: #fff;
@@ -131,7 +139,7 @@
   font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
 }
 @media (max-width: 359px) {
-  .talk { max-inline-size: 84%; bottom: 72%; }
+  .talk { max-inline-size: 84%; }
   .talk__text { font-size: 15px; }
   .talk__acts { gap: 6px; }
   .talk__acts a, .talk__acts button { font-size: 14px; }
@@ -144,7 +152,7 @@
 @media (min-width: 900px) { .racer { bottom: 26px; } .racer[data-racer="fat"] { bottom: 2px; } }
 .racer img { display: block; inline-size: 100%; block-size: auto; }
 .racer::before { content: ""; position: absolute; right: 88%; top: 34%; inline-size: 90%; block-size: 40%; background: repeating-linear-gradient(0deg, var(--ink) 0 2px, transparent 2px 12px); opacity: .22; -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000); }
-.flyer { top: 14%; inline-size: clamp(170px, 20vw, 270px); block-size: auto; }
+.flyer { top: 0; inline-size: clamp(170px, 20vw, 270px); block-size: auto; }
 .racer.is-on, .flyer.is-on { visibility: visible; }
 
 @media (min-width: 900px) {
@@ -163,16 +171,21 @@
 .ad__text .eyebrow { color: var(--cream); }
 .ad__text .t-h2 { margin-block: var(--s2) var(--s3); text-wrap: balance; }
 .ad__lead { max-inline-size: 34ch; color: #D9CFE4; line-height: 1.8; }
-.ad__more { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: var(--s2); color: var(--cream); font-weight: 600; text-underline-offset: 6px; }
-.ad__screen { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-lg); background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); }
-.ad__screen img, .ad__screen iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; object-fit: cover; }
-.ad__screen img { transition: transform 700ms var(--ease-out); }
-/* الزر يغطّي زر التشغيل المطبوع في اللقطة */
-.ad__play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; inline-size: max(56px, 12.5%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--orange); transition: scale var(--dur) var(--ease-spring); }
-.ad__play svg { inline-size: 46%; fill: var(--on-orange); }
-.ad__time { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: var(--r-pill); background: rgb(0 0 0 / .62); color: #fff; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .ad__screen:hover img { transform: scale(1.03); } .ad__screen:hover .ad__play { scale: 1.08; } }
-.ad__screen:active .ad__play { scale: .94; }
+.ad__screen { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-lg); background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); }
+.ad__screen video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.ad__screen.is-ready video { cursor: pointer; }
+/* الزر في الركن باش ما يغطّيش وجه الرجل ولا كلمة فلوس */
+.ad__play {
+  position: absolute; left: clamp(10px, 2.4%, 20px); bottom: clamp(10px, 2.4%, 20px);
+  display: inline-flex; align-items: center; gap: 10px; min-block-size: 52px; padding: 0 20px 0 18px;
+  border: 0; border-radius: var(--r-pill); background: var(--orange); color: var(--on-orange); font: inherit; font-weight: 700; font-size: 17px; cursor: pointer;
+  transition: scale var(--dur) var(--ease-spring);
+}
+.ad__play[hidden] { display: none; }
+.ad__play svg { inline-size: 24px; fill: currentColor; }
+.ad__play small { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .ad__screen:hover .ad__play { scale: 1.05; } }
+.ad__play:active { scale: .95; }
 @media (min-width: 900px) {
   .ad__card { grid-template-columns: 1fr 1.9fr; align-items: center; gap: var(--s7); padding: var(--s5) var(--s7) var(--s5) var(--s5); }
   .ad__text { padding: 0; }
