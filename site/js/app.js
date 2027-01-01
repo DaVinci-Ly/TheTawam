@@ -342,8 +342,8 @@
     var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(loadRest); };
     if (d.readyState === 'complete') later(); else window.addEventListener('load', later);
 
-    /* وين يبص النورس: ثابت مكانه، وما يتحركش إلا مع الماوس أو لما الزائر يضغط على حاجة في الواجهة */
-    var busy = 0, aim = 0, restT;
+    /* وين يبص النورس: ثابت مكانه، وما يتحركش إلا لما الزائر يضغط على حاجة في الواجهة */
+    var aim = 0, restT;
     var clamp = function (v) { return Math.max(-1, Math.min(1, v)).toFixed(2); };
     /* نكتبوا الاتجاه مرة وحدة، والنعومة على transition في التنسيق */
     var look = function (nx, ny) {
@@ -351,15 +351,9 @@
       window.cancelAnimationFrame(aim);
       aim = window.requestAnimationFrame(function () { scene.style.setProperty('--lx', clamp(nx)); scene.style.setProperty('--ly', clamp(ny)); });
     };
-    var follow = function (e) {
-      if (e.pointerType !== 'mouse' || !visible || Date.now() < busy) return;
-      var r = gull.getBoundingClientRect();
-      look((e.clientX - r.left - r.width * .55) / (window.innerWidth * .3), (e.clientY - r.top - r.height * .3) / (window.innerHeight * .35));
-    };
-    window.addEventListener('pointermove', follow, { passive: true });
     /* ينشغل بالحركة شوي وبعدها يرجع لوقفته */
     var watch = function (ms) {
-      busy = Date.now() + ms; window.clearTimeout(restT);
+      window.clearTimeout(restT);
       restT = window.setTimeout(function () { look(0, 0); }, ms);
     };
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
