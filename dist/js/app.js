@@ -342,8 +342,8 @@
     var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(loadRest); };
     if (d.readyState === 'complete') later(); else window.addEventListener('load', later);
 
-    /* وين يبص النورس */
-    var moved = 0, busy = 0, aim = 0;
+    /* وين يبص النورس: ثابت مكانه، وما يتحركش إلا مع الماوس أو لما الزائر يضغط على حاجة في الواجهة */
+    var busy = 0, aim = 0, restT;
     var clamp = function (v) { return Math.max(-1, Math.min(1, v)).toFixed(2); };
     /* نكتبوا الاتجاه مرة وحدة، والنعومة على transition في التنسيق */
     var look = function (nx, ny) {
@@ -352,17 +352,16 @@
       aim = window.requestAnimationFrame(function () { scene.style.setProperty('--lx', clamp(nx)); scene.style.setProperty('--ly', clamp(ny)); });
     };
     var follow = function (e) {
-      if (!visible || Date.now() < busy) return;
-      moved = Date.now();
+      if (e.pointerType !== 'mouse' || !visible || Date.now() < busy) return;
       var r = gull.getBoundingClientRect();
       look((e.clientX - r.left - r.width * .55) / (window.innerWidth * .3), (e.clientY - r.top - r.height * .3) / (window.innerHeight * .35));
     };
     window.addEventListener('pointermove', follow, { passive: true });
-    window.addEventListener('pointerdown', follow, { passive: true });
-    if (!reduce) window.setInterval(function () {
-      if (!visible || d.hidden || Date.now() - moved < 2600 || Date.now() < busy) return;
-      look(Math.random() * 1.8 - .9, Math.random() * 1.1 - .5);
-    }, 2400);
+    /* ينشغل بالحركة شوي وبعدها يرجع لوقفته */
+    var watch = function (ms) {
+      busy = Date.now() + ms; window.clearTimeout(restT);
+      restT = window.setTimeout(function () { look(0, 0); }, ms);
+    };
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
       visible = es[es.length - 1].isIntersecting;
       scene.classList.toggle('is-away', !visible);
@@ -415,7 +414,7 @@
       if (door.classList.contains('is-open')) { shut(); return; }
       if (door.classList.contains('is-knock')) return;
       hush(); door.classList.add('is-knock');
-      busy = Date.now() + 3000; look(1, -.1);
+      watch(3000); look(1, -.1);
       ready([door.querySelector('.door__haja')], function () {
         doorT = window.setTimeout(function () {
           door.classList.remove('is-knock'); door.classList.add('is-open'); scene.classList.add('has-guest');
@@ -453,7 +452,7 @@
         /* يعدّي في وسط الجزء اللي يبان توّا من الواجهة، مش فوق الصفحة */
         var box = hero.getBoundingClientRect(), top = Math.max(box.top, 72), end = Math.min(box.bottom, window.innerHeight);
         flyer.style.top = Math.max(top, (top + end - flyer.offsetHeight) / 2 - 20) - box.top + 'px';
-        busy = Date.now() + 2400; look(-1, -.8); window.setTimeout(function () { look(1, -1); }, 700);
+        watch(2400); look(-1, -.8); window.setTimeout(function () { look(1, -1); }, 700);
         cross(flyer, [
           { transform: 'translate(' + -s + 'px, 80px) rotate(-10deg)' },
           { transform: 'translate(' + (w - s) / 2 + 'px, 0) rotate(-2deg)', offset: .5 },
@@ -474,7 +473,7 @@
       if (reduce || !flyer.animate) { over(); return; }
       ready([racers.khat.firstElementChild, racers.fat.firstElementChild], function () {
         var w = hero.clientWidth;
-        busy = Date.now() + 2300; look(-1, 1); window.setTimeout(function () { look(1, .9); }, 420);
+        watch(2300); look(-1, 1); window.setTimeout(function () { look(1, .9); }, 420);
         ['khat', 'fat'].forEach(function (k) {
           var s = racers[k].offsetWidth, first = k === win;
           cross(racers[k], [
