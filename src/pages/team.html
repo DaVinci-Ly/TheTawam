@@ -14,62 +14,99 @@
 
   <!-- ============ الدولاب ============
        كل عضوة <li> وحدة هنا، والدولاب يوزّعهم بروحه<br>العضوة الجديدة تنضاف هنا ولونها في team.css
-       من غير جافاسكربت تطلع بطاقات عادية ورا بعضها -->
+       من غير جافاسكربت يطلعوا ورا بعضهم كاملين -->
   <section class="crew" data-crew aria-labelledby="crew-title">
     <div class="crew__head">
       <h1 class="crew__title" id="crew-title">دوّر الدولاب وتعرّف علينا</h1>
     </div>
-    <ul class="crew__list" data-crew-list>
-      <li class="mate mate--rayan" data-mate>
-        <svg class="mate__art" viewBox="0 0 220 240" aria-hidden="true">
-          <g class="mate__limbs"><path d="M30 128Q4 110 10 74M190 128q24 18 16 46"/><path d="M88 190v42M132 190v42"/></g>
-          <circle class="mate__body" cx="110" cy="112" r="86"/>
-          <g class="mate__eyes"><circle cx="84" cy="100" r="11"/><circle cx="136" cy="100" r="11"/></g>
-          <g class="mate__cheeks"><circle cx="62" cy="126" r="10"/><circle cx="158" cy="126" r="10"/></g>
-          <path class="mate__mouth" d="M88 134q22 24 44 0"/>
-        </svg>
-        <div class="mate__info">
-          <h2 class="mate__name">ريان مفتاح</h2>
-          <p class="mate__role">مؤسسة فريق التوأم</p>
-          <p class="mate__bio" data-draft>نبذة قصيرة بكلامها تنضاف هنا</p>
-          <a class="mate__link" href="https://www.instagram.com/rayanmuftah/" rel="noopener" target="_blank" aria-label="حساب ريان مفتاح على إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-linecap="round"/></svg>إنستغرام</a>
-        </div>
-      </li>
-      <li class="mate mate--retaj" data-mate>
-        <svg class="mate__art" viewBox="0 0 220 240" aria-hidden="true">
-          <g class="mate__limbs"><path d="M190 128q26-18 20-54M30 128Q6 146 14 174"/><path d="M88 190v42M132 190v42"/></g>
-          <circle class="mate__body" cx="110" cy="112" r="86"/>
-          <g class="mate__eyes"><circle cx="84" cy="100" r="11"/><circle cx="136" cy="100" r="11"/></g>
-          <g class="mate__cheeks"><circle cx="62" cy="126" r="10"/><circle cx="158" cy="126" r="10"/></g>
-          <path class="mate__mouth" d="M88 134q22 24 44 0"/>
-        </svg>
-        <div class="mate__info">
-          <h2 class="mate__name">رتاج مفتاح</h2>
-          <p class="mate__role">مؤسسة فريق التوأم</p>
-          <p class="mate__bio" data-draft>نبذة قصيرة بكلامها تنضاف هنا</p>
-          <a class="mate__link" href="https://www.instagram.com/retajmuftah/" rel="noopener" target="_blank" aria-label="حساب رتاج مفتاح على إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-linecap="round"/></svg>إنستغرام</a>
-        </div>
-      </li>
-      <li class="mate mate--aisha" data-mate>
-        <svg class="mate__art" viewBox="0 0 220 240" aria-hidden="true">
-          <g class="mate__limbs"><path d="M30 128Q2 126 12 96M190 128q28-2 18-32"/><path d="M88 190v42M132 190v42"/></g>
-          <circle class="mate__body" cx="110" cy="112" r="86"/>
-          <g class="mate__eyes"><circle cx="84" cy="100" r="11"/><circle cx="136" cy="100" r="11"/></g>
-          <g class="mate__cheeks"><circle cx="62" cy="126" r="10"/><circle cx="158" cy="126" r="10"/></g>
-          <path class="mate__mouth" d="M92 136q18 16 36 0"/>
-        </svg>
-        <div class="mate__info">
-          <h2 class="mate__name">عائشة</h2>
-          <p class="mate__role">من فريق التوأم</p>
-          <p class="mate__bio" data-draft>نبذة قصيرة بكلامها تنضاف هنا</p>
-          <a class="mate__link" href="https://www.instagram.com/aishacanvas/" rel="noopener" target="_blank" aria-label="حساب عائشة على إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-linecap="round"/></svg>إنستغرام</a>
-        </div>
-      </li>
-    </ul>
-    <div class="crew__nav" data-crew-nav hidden>
+    <div class="crew__stage" data-crew-stage hidden>
       <button type="button" data-crew-go="-1" aria-label="اللي قبلها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button type="button" data-crew-go="1" aria-label="اللي بعدها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     </div>
+    <ul class="crew__list" data-crew-list>
+      <li class="mate mate--rayan" data-mate>
+        <svg class="mate__art" viewBox="0 0 200 240" aria-hidden="true"><path d="M100 14c33 0 56 24 56 56 0 22-9 38-22 49 34 12 52 46 52 117H14c0-71 18-105 52-117-13-11-22-27-22-49 0-32 23-56 56-56z"/></svg>
+        <div class="mate__id">
+          <h2 class="mate__name">ريان مفتاح</h2>
+          <p class="mate__role">مؤسسة الفريق، والاستراتيجية عندها</p>
+          <a class="mate__link" href="https://www.instagram.com/rayanmuftah/" rel="noopener" target="_blank" aria-label="حساب ريان مفتاح على إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-linecap="round"/></svg>إنستغرام</a>
+        </div>
+        <div class="mate__bits">
+          <section class="bit bit--lead">
+            <h3 class="bit__t">كيف تفكّر</h3>
+            <p class="bit__big">تبدا من السوق والمشكلة</p><p>أكثر حاجة تستمتع بيها تبني استراتيجية من الصفر وتشوف النتايج تتحقق</p>
+          </section>
+          <section class="bit bit--traits">
+            <h3 class="bit__t">الناس تقول عليها</h3>
+            <ul class="traits"><li>شاطرة</li><li>ذكية</li></ul>
+          </section>
+          <section class="bit ">
+            <h3 class="bit__t">شن تدير في الفريق</h3>
+            <ul class="dots"><li>استراتيجية الحملة والمفهوم</li><li>الاجتماعات والعقود مع العميل</li><li>مؤشرات الأداء والتقرير الشهري</li><li>العصف الذهني مع الفريق</li></ul>
+          </section>
+          <section class="bit bit--say">
+            <h3 class="bit__t">رتاج تقول عليها</h3>
+            <blockquote>ريان دورها استراتيجي أكثر وأني تنفيذي مع طشة تيتكات</blockquote>
+          </section>
+          <section class="bit ">
+            <h3 class="bit__t">محطاتها</h3>
+            <ol class="steps"><li><b>2024</b><span>دبلومة تسويق إلكتروني، وبعدها دبلومة إدارة تنفيذية</span></li><li><b>2025</b><span>أسست فريق التوأم</span></li></ol>
+          </section>
+          <section class="bit bit--reel">
+            <h3 class="bit__t">أقوى ريل ليها</h3>
+            <p class="draft" data-draft>الريل ينضاف من حسابها</p>
+          </section>
+        </div>
+      </li>
+      <li class="mate mate--retaj" data-mate>
+        <svg class="mate__art" viewBox="0 0 200 240" aria-hidden="true"><path d="M100 14c33 0 56 24 56 56 0 22-9 38-22 49 34 12 52 46 52 117H14c0-71 18-105 52-117-13-11-22-27-22-49 0-32 23-56 56-56z"/></svg>
+        <div class="mate__id">
+          <h2 class="mate__name">رتاج مفتاح</h2>
+          <p class="mate__role">شريكة في الفريق، والصورة والقصة عندها</p>
+          <a class="mate__link" href="https://www.instagram.com/retajmuftah/" rel="noopener" target="_blank" aria-label="حساب رتاج مفتاح على إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-linecap="round"/></svg>إنستغرام</a>
+        </div>
+        <div class="mate__bits">
+          <section class="bit bit--lead">
+            <h3 class="bit__t">كيف تفكّر</h3>
+            <p class="bit__big">تبدا من اللقطة والقصة</p><p>أكثر حاجة تستمتع بيها مونتاج فيه سردية قوية، والكاميرا ديما معاها</p>
+          </section>
+          <section class="bit bit--traits">
+            <h3 class="bit__t">الناس تقول عليها</h3>
+            <ul class="traits"><li>عفوية</li><li>مبدعة</li></ul>
+          </section>
+          <section class="bit ">
+            <h3 class="bit__t">شن تدير في الفريق</h3>
+            <ul class="dots"><li>أفكار الفيديوهات</li><li>التصوير والتوثيق</li><li>المونتاج</li><li>قدام الكاميرا</li></ul>
+          </section>
+          <section class="bit bit--say">
+            <h3 class="bit__t">ريان تقول عليها</h3>
+            <blockquote>رتاج هي بداية الشُعلة<br>وتعرف تخلق سردية للفيديوهات من العدم</blockquote>
+          </section>
+          <section class="bit ">
+            <h3 class="bit__t">محطاتها</h3>
+            <ol class="steps"><li><b>2021</b><span>فتحت منصة أخبار وصّلتهم لإدارة صفحة الليدو طرابلس</span></li><li><b>2025</b><span>شريكة في فريق التوأم</span></li></ol>
+          </section>
+          <section class="bit bit--reel">
+            <h3 class="bit__t">أقوى ريل ليها</h3>
+            <p class="draft" data-draft>الريل ينضاف من حسابها</p>
+          </section>
+        </div>
+      </li>
+      <li class="mate mate--aisha" data-mate>
+        <svg class="mate__art" viewBox="0 0 200 240" aria-hidden="true"><path d="M100 14c33 0 56 24 56 56 0 22-9 38-22 49 34 12 52 46 52 117H14c0-71 18-105 52-117-13-11-22-27-22-49 0-32 23-56 56-56z"/></svg>
+        <div class="mate__id">
+          <h2 class="mate__name">عائشة</h2>
+          <p class="mate__role">من فريق التوأم</p>
+          <a class="mate__link" href="https://www.instagram.com/aishacanvas/" rel="noopener" target="_blank" aria-label="حساب عائشة على إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-linecap="round"/></svg>إنستغرام</a>
+        </div>
+        <div class="mate__bits">
+          <section class="bit bit--lead bit--all">
+            <h3 class="bit__t">كل شي على عائشة</h3>
+            <p class="draft" data-draft>دورها وشغلها وكلامها ينضافوا بعد ما نشوفوا حسابها</p>
+          </section>
+        </div>
+      </li>
+    </ul>
     <p class="visually-hidden" aria-live="polite" data-crew-say></p>
   </section>
 
