@@ -488,6 +488,52 @@
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); hush(); } });
   }
 
+  /* دولاب الفريق: يلف بالسحب والأسهم والضغط على أي وحدة، ولونها يتبدّل على الصفحة كلها
+     العضوات يتكرروا على المحيط لين يتعبّى، فأي عدد يزبط */
+  d.querySelectorAll('[data-crew]').forEach(function (crew) {
+    var mates = [].slice.call(crew.querySelectorAll('[data-mate]')), n = mates.length, count = n * Math.ceil(8 / n), step = 360 / count;
+    var nav = crew.querySelector('[data-crew-nav]'), say = crew.querySelector('[data-crew-say]');
+    var wheel = d.createElement('div'), spin = d.createElement('div'), slots = [], at = 0;
+    wheel.className = 'crew__wheel'; spin.className = 'crew__spin'; wheel.appendChild(spin);
+    for (var i = 0; i < count; i++) (function (i) {
+      var mate = mates[i % n], slot = d.createElement('button');
+      slot.type = 'button'; slot.tabIndex = -1; slot.setAttribute('aria-hidden', 'true');
+      slot.className = 'crew__slot ' + mate.className.split(' ').filter(function (c) { return /^mate--/.test(c); }).join(' ');
+      slot.style.setProperty('--a', -i * step + 'deg'); /* الجاية على اليسار زي القراية */
+      slot.appendChild(mate.querySelector('.mate__art').cloneNode(true));
+      slot.addEventListener('click', function () { if (dragged) return; var gap = ((i - at) % count + count) % count; go(at + (gap > count / 2 ? gap - count : gap)); });
+      spin.appendChild(slot); slots.push(slot);
+    })(i);
+    var turn = function (v) { spin.style.setProperty('--turn', v * step + 'deg'); };
+    var go = function (to, quiet) {
+      at = to; turn(at);
+      var k = ((at % count) + count) % count, mate = mates[k % n];
+      slots.forEach(function (s, j) { s.classList.toggle('is-on', j === k); });
+      mates.forEach(function (m) { m.classList.toggle('is-on', m === mate); });
+      var look = window.getComputedStyle(mate);
+      ['--c', '--on', '--tint'].forEach(function (v) { crew.style.setProperty(v, look.getPropertyValue(v)); });
+      if (!quiet) say.textContent = mate.querySelector('.mate__name').textContent;
+    };
+    /* السحب */
+    var from = null, dragged = false, moved = 0;
+    wheel.addEventListener('pointerdown', function (e) { if (e.button) return; from = e.clientX; moved = 0; dragged = false; });
+    window.addEventListener('pointermove', function (e) {
+      if (from === null) return;
+      moved = (e.clientX - from) / (wheel.offsetWidth / 2) * 180 / Math.PI / step;
+      if (Math.abs(e.clientX - from) > 8) { dragged = true; wheel.classList.add('is-drag'); }
+      if (dragged) turn(at + moved);
+    }, { passive: true });
+    var drop = function () {
+      if (from === null) return; from = null; wheel.classList.remove('is-drag');
+      if (dragged) go(at + (Math.abs(moved) < .18 ? 0 : Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved)))));
+    };
+    window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
+    nav.addEventListener('click', function (e) { var b = e.target.closest('[data-crew-go]'); if (b) go(at + +b.getAttribute('data-crew-go')); });
+    crew.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(at + 1); else if (e.key === 'ArrowRight') go(at - 1); });
+    crew.insertBefore(wheel, crew.querySelector('[data-crew-list]'));
+    crew.classList.add('is-wheel'); nav.hidden = false; go(0, true);
+  });
+
   /* الإعلان: زرنا قبل التشغيل، وأزرار الجهاز نفسه بعده */
   d.querySelectorAll('[data-ad]').forEach(function (box) {
     var video = box.querySelector('video'), btn = box.querySelector('button');

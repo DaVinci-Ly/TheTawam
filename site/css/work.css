@@ -1061,3 +1061,7 @@ html:not(.js) .m-door__stage { --full: 1; --paint: 0; } html:not(.js) .m-door__s
 
 /* حلقة التركيز فوق الأقسام الغامقة */
 .w-jetclean .w-idea { --focus: #fff; }
+
+/* أقوى ريل: العرضي ياخذ عرض الصفحة، والطولي يقعد بعرض هاتف */
+.w-reel__screen { margin-block-start: var(--s5); }
+.w-reel__screen--tall { aspect-ratio: 9 / 16; max-inline-size: 380px; margin-inline: auto; }
